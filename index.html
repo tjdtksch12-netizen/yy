@@ -1,302 +1,1397 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>📓</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>📓 일기</title>
+<meta name="description" content="하루 기록과 메모, 사진을 모아 두는 나만의 일기장">
+<meta property="og:title" content="📓 일기">
+<meta property="og:description" content="하루 기록과 메모, 사진을 모아 두는 나만의 일기장">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="일기">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzExMSIvPgogIDxyZWN0IHg9IjEzNiIgeT0iOTYiIHdpZHRoPSIyNDgiIGhlaWdodD0iMzIwIiByeD0iMjYiIGZpbGw9IiNmNmYxZTciLz4KICA8cmVjdCB4PSIxMzYiIHk9Ijk2IiB3aWR0aD0iNTgiIGhlaWdodD0iMzIwIiByeD0iMjYiIGZpbGw9IiNlNjdlMjIiLz4KICA8cmVjdCB4PSIxNjgiIHk9Ijk2IiB3aWR0aD0iMjYiIGhlaWdodD0iMzIwIiBmaWxsPSIjZTY3ZTIyIi8+CiAgPHJlY3QgeD0iMjI2IiB5PSIxNjQiIHdpZHRoPSIxMjQiIGhlaWdodD0iMTYiIHJ4PSI4IiBmaWxsPSIjMmQyYTZlIi8+CiAgPHJlY3QgeD0iMjI2IiB5PSIyMTQiIHdpZHRoPSIxMjQiIGhlaWdodD0iMTIiIHJ4PSI2IiBmaWxsPSIjYjliNGE4Ii8+CiAgPHJlY3QgeD0iMjI2IiB5PSIyNTQiIHdpZHRoPSIxMDQiIGhlaWdodD0iMTIiIHJ4PSI2IiBmaWxsPSIjYjliNGE4Ii8+CiAgPHJlY3QgeD0iMjI2IiB5PSIyOTQiIHdpZHRoPSIxMTYiIGhlaWdodD0iMTIiIHJ4PSI2IiBmaWxsPSIjYjliNGE4Ii8+Cjwvc3ZnPgo=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap"></noscript>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --memo-fs: 14px;
-  --diary-fs: 14px;
-}
-body { background: #ffffff; font-family: 'Nanum Gothic', 'Noto Sans KR', 'Gulim', 'Apple SD Gothic Neo', sans-serif; color: #111111; min-height: 100vh; }
+*{box-sizing:border-box;margin:0;padding:0}:root{--memo-fs: 14px;--diary-fs: 14px}body{background:#fff;font-family:Nanum Gothic,Noto Sans KR,Gulim,Apple SD Gothic Neo,sans-serif;color:#111;min-height:100vh}#lock-screen{position:fixed;inset:0;background:#111;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}#lock-screen.hidden{display:none}.lock-icon{font-size:40px}.lock-subtitle{font-size:13px;color:#666}.pin-dots{display:flex;gap:18px;height:24px}.pin-dot{width:15px;height:15px;border-radius:50%;background:#3a3a3a;transition:all .12s}.pin-dot.filled{background:#fff;transform:scale(1.2)}.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:248px}.num-btn{background:#1e1e1e;color:#fff;border:1px solid #2e2e2e;border-radius:10px;font-size:22px;padding:18px 0;cursor:pointer;user-select:none;font-family:inherit}.num-btn:active{background:#444;transform:scale(.95)}.num-btn.del-btn{font-size:16px;color:#888}.lock-error{font-size:12px;color:#ff6060;height:16px;opacity:0;transition:opacity .2s}.lock-error.show{opacity:1}#app{display:none}#app.visible{display:block}#header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:2px solid #111111;padding:15px 20px;box-shadow:0 2px 8px #00000012;transition:transform .3s ease,padding .3s ease,opacity .2s;transform-origin:top}#header-top{display:flex;flex-direction:column;gap:12px}#header-main-row{display:flex;align-items:flex-start;gap:20px;width:100%}#app-title{font-size:22px;padding-top:4px}.memo-row{display:flex;gap:15px;flex:1;align-self:stretch}.memo-wrap{flex:1;display:flex;flex-direction:column}.memo-label{font-size:11px;color:#888;font-weight:700;margin-bottom:5px}.memo-container{position:relative;width:100%;height:244px}.memo-box{position:absolute;inset:0;width:100%;height:100%!important;min-height:100%!important;margin:0;padding:12px;font-family:inherit;font-size:var(--memo-fs);line-height:1.6;border-radius:4px;border:1.5px solid #333333;white-space:pre-wrap;word-break:break-all;box-sizing:border-box}.memo-disp{background:#fcfcfc;z-index:1;pointer-events:none;overflow-y:hidden;color:#111}.memo-edit{background:transparent;color:transparent;caret-color:#1a5fa8;-webkit-text-fill-color:transparent;z-index:2;resize:none;outline:none;border-color:transparent;overflow-y:auto}.memo-edit:focus{background:#fff;color:#111;-webkit-text-fill-color:#111111;z-index:3;border-color:#1a5fa8}.memo-edit[readonly]{cursor:not-allowed}.memo-container.memo-match .memo-disp{background-color:#fffde7!important;border:2px solid #ffb300!important;box-shadow:0 0 10px #ffb3004d}mark{background-color:#ffeb3b;color:#000;font-weight:700;padding:1px 3px;border-radius:2px}mark.active-mark{background-color:#ff7043!important;color:#fff!important;box-shadow:0 0 5px #ff7043b3;border-radius:3px}.header-btns{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:130px}.hbtn{border:none;border-radius:4px;padding:7px 12px;font-size:12px;font-family:inherit;cursor:pointer;text-align:center;font-weight:700;letter-spacing:.03em;transition:background .15s}.hbtn:active{transform:scale(.97)}.hbtn.green{background:#1d7a45;color:#fff}.hbtn.green:hover{background:#155c33}.hbtn.blue{background:#1a5fa8;color:#fff}.hbtn.blue:hover{background:#134880}.hbtn.gray{background:#eee;color:#333;border:1px solid #ccc}.hbtn.gray:hover{background:#ddd}.hbtn.gold{background:#7a5a1a;color:#fff}.hbtn.gold:hover{background:#5c4213}.hbtn.purple{background:#563d7c;color:#fff}.hbtn.purple:hover{background:#402d5e}.hbtn.red{background:#d32f2f;color:#fff}.hbtn.red:hover{background:#b71c1c}.hbtn.teal{background:#00796b;color:#fff;border:1px solid #004d40}.hbtn.teal:hover{background:#004d40}.hbtn.dark-gray{background:#555;color:#fff}.hbtn.dark-gray:hover{background:#333}.hbtn.orange{background:#e67e22;color:#fff}.hbtn.orange:hover{background:#d35400}.mobile-only{display:none}.side-search-block{background:#f4f4f4;border:1.5px solid #333;border-radius:4px;padding:6px;display:flex;flex-direction:column;gap:6px}.side-search-input{width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:3px;font-family:inherit;font-size:12px;outline:none;background:#fff}.side-search-input:focus{border-color:#1a5fa8}.hbtn.search-btn{background:#333;color:#fff;padding:6px 0;font-size:11px;width:100%}.hbtn.search-btn:hover{background:#000}.font-controls{display:flex;flex-direction:column;gap:6px;background:#fdfdfd;padding:6px 8px;border:1.5px solid #ccc;border-radius:4px}.fc-row{display:flex;align-items:center;justify-content:space-between;gap:4px}.fc-label{font-size:11px;font-weight:700;color:#555}.fc-row .hbtn{padding:4px 6px;min-width:28px;font-size:11px}.dropdown-wrapper{position:relative;width:100%}.dropdown-wrapper>.hbtn{width:100%;display:flex;justify-content:space-between;align-items:center}.dropdown-content{display:none;position:absolute;top:100%;right:0;margin-top:5px;background:#fdfdfd;border:1.5px solid #333;border-radius:6px;box-shadow:0 4px 12px #00000026;z-index:200;flex-direction:column;gap:6px;padding:10px;min-width:160px}.dropdown-content.show{display:flex}.modal-overlay{display:none;position:fixed;inset:0;z-index:9000;background:#0000008c;align-items:center;justify-content:center}.modal-overlay.open{display:flex}.modal-box{background:#fff;border-radius:10px;padding:28px 26px 22px;max-width:360px;width:90%;box-shadow:0 8px 32px #00000040;text-align:center}.modal-icon{font-size:34px;margin-bottom:10px}.modal-title{font-size:16px;font-weight:700;margin-bottom:8px}.modal-desc{font-size:13px;color:#555;line-height:1.7;margin-bottom:14px}.modal-desc strong{color:#c22}.modal-file-name{font-size:12px;color:#333;background:#f4f4f4;border-radius:4px;padding:7px 10px;margin-bottom:18px;word-break:break-all;text-align:left}.modal-btns{display:flex;gap:10px}.modal-btn{flex:1;padding:10px 0;border-radius:6px;font-size:14px;font-family:inherit;cursor:pointer;font-weight:700;border:none;transition:opacity .15s}.modal-btn:hover{opacity:.85}.modal-btn.cancel{background:#eee;color:#444}.modal-btn.primary{background:#1a5fa8;color:#fff}.modal-btn.danger{background:#b72828;color:#fff}#pw-modal .step{display:none}#pw-modal .step.active{display:block}.pw-step-label{font-size:12px;color:#888;margin-bottom:14px;display:flex;justify-content:center;gap:8px}.pw-step-label span{padding:2px 8px;border-radius:10px;background:#eee;color:#aaa;font-size:11px}.pw-step-label span.on{background:#1a5fa8;color:#fff}.pw-pin-dots{display:flex;gap:14px;justify-content:center;margin-bottom:18px}.pw-pin-dot{width:13px;height:13px;border-radius:50%;background:#ddd;transition:all .12s}.pw-pin-dot.filled{background:#1a5fa8;transform:scale(1.2)}.pw-numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.pw-num-btn{background:#f4f4f4;color:#111;border:1px solid #ddd;border-radius:8px;font-size:20px;padding:14px 0;cursor:pointer;user-select:none;font-family:inherit}.pw-num-btn:active{background:#ddd;transform:scale(.95)}.pw-num-btn.del{font-size:14px;color:#888}.pw-error{font-size:12px;color:#c22;height:16px;opacity:0;transition:opacity .2s;margin-bottom:6px}.pw-error.show{opacity:1}#table-wrap{overflow:auto;max-height:calc(100vh - 280px);-webkit-overflow-scrolling:touch;transition:max-height .3s ease}table{border-collapse:collapse;width:max-content;min-width:100%;border:2px solid #111111}thead th{position:sticky;top:0;z-index:50;background:#f0f0f0;border-bottom:2px solid #111111;border-right:1px solid #aaa;padding:12px;font-size:15px}thead th:first-child{position:sticky;left:0;z-index:60;background:#e8e8e8;border-right:2px solid #111111}td.date-cell{position:sticky;left:0;z-index:10;background:#f4f4f4;border-right:2px solid #111111;border-bottom:1px solid #ddd;text-align:center;padding:10px;width:80px;cursor:pointer;transition:background .2s}.date-cell:hover{background:#e8e8e8}.date-label{font-size:13px;font-weight:700;display:block}.sun .date-label{color:#c22}.sat .date-label{color:#1a55bb}.day-row{transition:height .2s}.day-row.expanded-row td{height:260px!important;vertical-align:top}th.year-col{cursor:pointer}th.year-col:hover{background:#dcdcdc}.year-title-text{display:block}th.collapsed-year{width:36px!important;min-width:36px!important;max-width:36px!important;padding:0!important;background:#ebebeb}th.collapsed-year:hover{background:#dfdfdf}th.collapsed-year .year-title-text{writing-mode:vertical-rl;text-orientation:upright;padding:10px 0;font-size:13px;letter-spacing:2px;margin:0 auto;color:#888}td.entry-cell.collapsed-year{width:36px!important;min-width:36px!important;max-width:36px!important;padding:0!important;background:#f8f8f8;cursor:pointer;border-right:1px dashed #ccc}td.entry-cell.collapsed-year:hover{background:#eee}td.entry-cell.collapsed-year>*{display:none!important}td.entry-cell{border-right:1px solid #ccc;border-bottom:1px solid #ccc;vertical-align:top;width:220px;padding:0!important;height:1px}.entry-container{display:flex;flex-direction:column;height:100%}.calendar-part{background:#e8f0fe;border:1px solid #b3d4fc;border-radius:6px;margin:6px 6px 0;padding:6px 8px;display:none}.cal-event-line{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}.cal-event-line:last-child{margin-bottom:0}.cal-event-text{flex:1;font-size:calc(var(--diary-fs) - 2px);color:#1967d2;font-weight:700;white-space:pre-wrap;word-break:break-all}.cal-del-btn{cursor:pointer;color:#888;font-size:10px;padding:2px 5px;border-radius:4px;background:#e0e0e0;transition:all .2s;white-space:nowrap;margin-left:6px;user-select:none}.cal-del-btn:hover{background:#ffcdd2;color:#d32f2f}.diary-part{flex:1;padding:12px;cursor:text;min-height:50px}.reading-add{display:none;text-align:right;padding:4px 8px 6px;font-size:11px;color:#aaa;cursor:pointer;user-select:none;opacity:0;-webkit-tap-highlight-color:transparent}#table-wrap.reading-mode-active .reading-add{display:none!important}.reading-part{border-top:1px solid #e5e5e5;background:#fdfdfd;padding:6px 12px;cursor:text;min-height:32px;transition:all .2s}.reading-part .cell-text:empty:before{content:"📖 독서 기록...";color:#ccc;font-size:11px}.reading-part:hover{background:#f0f8ff}.cell-text{display:block;font-size:var(--diary-fs);line-height:1.6;white-space:pre-wrap;min-height:20px;word-break:break-all}.cell-textarea{width:100%;display:block;border:2px solid #111111;padding:10px;font-size:var(--diary-fs);line-height:1.6;resize:none;overflow:hidden}#table-wrap.reading-mode-active .diary-part,#table-wrap.reading-mode-active .calendar-part{display:none!important}#table-wrap.reading-mode-active .reading-part{display:block!important;border-top:none;background:#fff;min-height:100px;padding:12px}#table-wrap.reading-mode-active td.entry-cell{background:#f4fbff}.month-divider{background:#e0e0e0;cursor:pointer}.month-divider td{padding:10px;font-weight:700;border-bottom:2px solid #111111}.collapsed-row{display:none}#toast{position:fixed;bottom:20px;right:20px;background:#333;color:#fff;padding:10px 20px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:9600;font-size:14px}#toast.show{opacity:1}.memo-label-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:26px;margin-bottom:5px}.memo-label-row .memo-label{margin-bottom:0}.secret-chips{display:flex;gap:5px;flex-wrap:wrap}.memo-label-row .memo-label{cursor:pointer;padding:3px 10px;border-radius:12px;font-size:12px;user-select:none;-webkit-tap-highlight-color:transparent}.memo-label-row .memo-label.on{background:#333;color:#fff}.secret-chip{border:1.5px solid #333;background:#fff;color:#111;border-radius:12px;padding:2px 9px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer}.secret-chip.open{background:#1a5fa8;border-color:#1a5fa8;color:#fff}.secret-chip.add{border-style:dashed;color:#888}.secret-overlay{display:none;flex-direction:column;position:absolute;inset:0;z-index:5;background:#fff;border:2px solid #1a5fa8;border-radius:4px;padding:10px;overflow-y:auto}.secret-head{display:flex;align-items:center;gap:6px;margin-bottom:10px}.secret-title-input{flex:1;min-width:0;font-family:inherit;font-size:15px;font-weight:700;padding:6px 8px;border:1px solid transparent;border-radius:4px;background:#f4f4f4}.secret-title-input:focus{border-color:#1a5fa8;outline:none;background:#fff}.secret-text{flex:1;width:100%;min-height:0;resize:none;font-family:inherit;font-size:var(--memo-fs);line-height:1.6;padding:10px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111;white-space:pre-wrap;word-break:break-all}.secret-text:focus{border-color:#1a5fa8;outline:none}#undo-toast{display:none;position:fixed;bottom:20px;left:50%;transform:translate(-50%);background:#333;color:#fff;padding:8px 8px 8px 18px;border-radius:30px;z-index:9700;font-size:14px;align-items:center;gap:12px;box-shadow:0 4px 14px #0000004d;white-space:nowrap}#undo-toast.show{display:flex}#undo-btn{background:#ffb300;color:#111;border:none;border-radius:20px;padding:8px 14px;font-weight:700;font-family:inherit;font-size:14px;cursor:pointer}#year-bar{display:none}.entry-container{position:relative}.photo-part{display:none;padding:6px 6px 0;cursor:zoom-in}.photo-part img{width:100%;height:100px;object-fit:cover;border-radius:6px;display:block;background:#eee}.photo-add{position:absolute;top:4px;left:4px;z-index:3;width:30px;height:30px;border-radius:50%;border:1px solid #ccc;background:#ffffffeb;font-size:15px;padding:0;cursor:pointer;display:none;opacity:0;transition:opacity .15s;-webkit-tap-highlight-color:transparent}td.entry-cell.is-today .photo-add,td.entry-cell.editing .photo-add{display:block}@media(hover:hover){td.entry-cell:hover .photo-add{display:block}td.entry-cell .photo-add:hover{opacity:1}}td.entry-cell.has-photo .photo-add,#table-wrap.reading-mode-active .photo-part,#table-wrap.reading-mode-active .photo-add{display:none!important}#photo-viewer{display:none;position:fixed;inset:0;z-index:9800;background:#000000eb;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px}#photo-viewer.open{display:flex}#pv-date{color:#ddd;font-size:14px}#pv-img{max-width:100%;max-height:75vh;object-fit:contain;border-radius:6px}#pv-bar{display:flex;gap:8px}#pv-bar .hbtn{padding:12px 16px;font-size:14px}#login-overlay{display:none;position:fixed;inset:0;z-index:9500;background:#111;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:16px}@media(max-width:768px){#header-main-row{flex-direction:column!important;gap:10px;width:100%}#header{position:relative!important;transform:none!important;padding:15px 12px;box-shadow:none;border-bottom:2px solid #111}#table-wrap{max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;width:100vw}#app-title{display:none}.memo-row{width:100%;flex-direction:column;gap:8px}.memo-wrap:nth-child(2){display:none}.memo-row.show-memo2 .memo-wrap:nth-child(1){display:none}.memo-row.show-memo2 .memo-wrap:nth-child(2){display:flex}.memo-container{height:calc(100dvh - 320px)!important;min-height:300px!important}.secret-chip{padding:8px 14px;font-size:14px}.memo-label-row{min-height:0}.memo-box{font-size:15px}#year-bar{display:flex;position:sticky;top:0;z-index:95;background:#fff;border-bottom:2px solid #111}#year-bar button{flex:1;border:none;background:#f4f4f4;font-family:inherit;font-size:15px;font-weight:700;color:#333;padding:14px 0;cursor:pointer}#year-bar button:active{background:#ddd}#year-bar button:disabled{visibility:hidden}.photo-add{width:36px;height:36px;font-size:18px;opacity:1;box-shadow:0 1px 4px #0003}#year-bar #yb-cur{flex:1.2;background:#1a5fa8;color:#fff}.mobile-only{display:block!important}#btn-memo-switch{padding:14px 0;font-size:15px;border-radius:6px}.desktop-only,#btn-reading-mode,#btn-sync-calendar,#btn-toggle-years,#app-manage-wrapper,#btn-lock-app{display:none!important}.header-btns{width:100%;display:flex;flex-direction:column;gap:8px;min-width:unset;margin-top:4px}.side-search-block{width:100%;padding:0;background:transparent;border:none;flex-direction:column;gap:8px}.side-search-input{padding:12px;font-size:15px;border:2px solid #ccc;border-radius:6px}.side-search-input:focus{border-color:#1a5fa8}#btn-search-diary,#btn-search-memo{flex:1;padding:14px 0;font-size:15px;border-radius:6px}#btn-today{padding:14px 0;font-size:16px;margin:0;border-radius:6px}td.date-cell{width:60px!important;min-width:60px!important;padding:10px 2px!important}td.entry-cell{width:calc(100vw - 60px)!important;max-width:calc(100vw - 60px)!important}td.entry-cell.collapsed-year,th.collapsed-year{width:28px!important;min-width:28px!important;max-width:28px!important;padding:0!important}.day-row.expanded-row td{height:280px!important}}body{word-break:keep-all}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.hbtn:focus-visible,.modal-btn:focus-visible{outline:3px solid #f0a020;outline-offset:2px}.hbtn:disabled{opacity:.55;cursor:default}.quick-row{gap:8px}.quick-row .hbtn{flex:1;padding:14px 0;font-size:15px;border-radius:6px}td.entry-cell.flash{animation:cell-flash 2.4s ease-out}@keyframes cell-flash{0%,35%{box-shadow:inset 0 0 0 3px #f0a020;background:#fff7e0}to{box-shadow:inset 0 0 0 3px transparent}}body.sheet-open{overflow:hidden}.sheet-overlay{display:none;position:fixed;inset:0;z-index:9100;background:#00000080;align-items:center;justify-content:center;padding:16px}.sheet-overlay.open{display:flex}.sheet{background:#fff;border-radius:12px;width:100%;max-width:440px;max-height:calc(100dvh - 32px);overflow-y:auto;padding:18px 18px 20px;box-shadow:0 10px 36px #00000047}.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.sheet-title{font-size:17px;font-weight:700;letter-spacing:-.01em}.sheet-x{width:36px;height:36px;padding:0;font-size:15px;border-radius:50%;flex:none}#ps-img{display:block;width:100%;max-height:42vh;object-fit:contain;background:#f2f2f2;border-radius:8px;margin-bottom:14px}.ps-label{display:block;font-size:13px;font-weight:700;color:#333;margin-bottom:6px}#ps-date{width:100%;font-family:inherit;font-size:17px;padding:11px 12px;border:2px solid #1a5fa8;border-radius:8px;background:#fff;color:#111}.ps-note{font-size:13px;color:#555;line-height:1.6;margin:8px 0 2px;min-height:1.6em}.ps-warn{font-size:13px;color:#b3261e;font-weight:700;line-height:1.6;min-height:1.6em;margin-bottom:12px}#ps-save{padding:13px 0;font-size:15px}#conflict-text{width:100%;min-height:140px;font-family:inherit;font-size:14px;line-height:1.6;padding:10px;border:1px solid #ccc;border-radius:6px;margin-bottom:14px;resize:vertical}@media(max-width:768px){.quick-row.mobile-only{display:flex!important}.sheet-overlay{align-items:flex-end;padding:0}.sheet{max-width:none;border-radius:16px 16px 0 0;max-height:92dvh;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}}@media(prefers-reduced-motion:reduce){td.entry-cell.flash{animation:none;box-shadow:inset 0 0 0 3px #f0a020}}
 
-/* ══ 잠금 화면 ══ */
-#lock-screen { position: fixed; inset: 0; background: #111111; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
-#lock-screen.hidden { display: none; }
-.lock-icon { font-size: 40px; }
-.lock-subtitle { font-size: 13px; color: #666666; }
-.pin-dots { display: flex; gap: 18px; height: 24px; }
-.pin-dot { width: 15px; height: 15px; border-radius: 50%; background: #3a3a3a; transition: all 0.12s; }
-.pin-dot.filled { background: #ffffff; transform: scale(1.2); }
-.numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 248px; }
-.num-btn { background: #1e1e1e; color: #ffffff; border: 1px solid #2e2e2e; border-radius: 10px; font-size: 22px; padding: 18px 0; cursor: pointer; user-select: none; font-family: inherit; }
-.num-btn:active { background: #444444; transform: scale(0.95); }
-.num-btn.del-btn { font-size: 16px; color: #888888; }
-.lock-error { font-size: 12px; color: #ff6060; height: 16px; opacity: 0; transition: opacity 0.2s; }
-.lock-error.show { opacity: 1; }
-
-/* ══ 메인 레이아웃 ══ */
-#app { display: none; }
-#app.visible { display: block; }
-
-#header { position: sticky; top: 0; z-index: 100; background: #ffffff; border-bottom: 2px solid #111111; padding: 15px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); transition: transform 0.3s ease, padding 0.3s ease, opacity 0.2s; transform-origin: top; }
-#header-top { display: flex; flex-direction: column; gap: 12px; }
-#header-main-row { display: flex; align-items: flex-start; gap: 20px; width: 100%; }
-#app-title { font-size: 22px; padding-top: 4px; }
-
-.memo-row { display: flex; gap: 15px; flex: 1; align-self: stretch; }
-.memo-wrap { flex: 1; display: flex; flex-direction: column; }
-.memo-label { font-size: 11px; color: #888888; font-weight: bold; margin-bottom: 5px; }
-
-/* 투명 메모장 구조 (커서 문제 해결용) */
-.memo-container { position: relative; width: 100%; height: 244px; }
-.memo-box {
-  position: absolute; inset: 0; width: 100%; height: 100% !important; min-height: 100% !important;
-  margin: 0; padding: 12px; font-family: inherit; font-size: var(--memo-fs); line-height: 1.6;
-  border-radius: 4px; border: 1.5px solid #333333;
-  white-space: pre-wrap; word-break: break-all; box-sizing: border-box;
-}
-.memo-disp { background: #fcfcfc; z-index: 1; pointer-events: none; overflow-y: hidden; color: #111; }
-.memo-edit {
-  background: transparent; color: transparent; caret-color: #1a5fa8;
-  -webkit-text-fill-color: transparent;
-  z-index: 2; resize: none; outline: none; border-color: transparent; overflow-y: auto;
-}
-.memo-edit:focus { background: #ffffff; color: #111111; -webkit-text-fill-color: #111111; z-index: 3; border-color: #1a5fa8; }
-.memo-edit[readonly] { cursor: not-allowed; }
-.memo-container.memo-match .memo-disp { background-color: #fffde7 !important; border: 2px solid #ffb300 !important; box-shadow: 0 0 10px rgba(255, 179, 0, 0.3); }
-
-/* 검색 형광펜 */
-mark { background-color: #ffeb3b; color: #000; font-weight: bold; padding: 1px 3px; border-radius: 2px; }
-mark.active-mark { background-color: #ff7043 !important; color: #fff !important; box-shadow: 0 0 5px rgba(255,112,67,0.7); border-radius: 3px; }
-
-/* 버튼 */
-.header-btns { display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: 130px; }
-.hbtn { border: none; border-radius: 4px; padding: 7px 12px; font-size: 12px; font-family: inherit; cursor: pointer; text-align: center; font-weight: bold; letter-spacing: 0.03em; transition: background 0.15s; }
-.hbtn:active { transform: scale(0.97); }
-.hbtn.green { background: #1d7a45; color: #fff; }
-.hbtn.green:hover { background: #155c33; }
-.hbtn.blue { background: #1a5fa8; color: #fff; }
-.hbtn.blue:hover { background: #134880; }
-.hbtn.gray { background: #eee; color: #333; border: 1px solid #ccc; }
-.hbtn.gray:hover { background: #ddd; }
-.hbtn.gold { background: #7a5a1a; color: #fff; }
-.hbtn.gold:hover { background: #5c4213; }
-.hbtn.purple { background: #563d7c; color: #fff; }
-.hbtn.purple:hover { background: #402d5e; }
-.hbtn.red { background: #d32f2f; color: #fff; }
-.hbtn.red:hover { background: #b71c1c; }
-.hbtn.teal { background: #00796b; color: #fff; border: 1px solid #004d40; }
-.hbtn.teal:hover { background: #004d40; }
-.hbtn.dark-gray { background: #555; color: #fff; }
-.hbtn.dark-gray:hover { background: #333; }
-.hbtn.orange { background: #e67e22; color: #fff; }
-.hbtn.orange:hover { background: #d35400; }
-
-.mobile-only { display: none; }
-
-.side-search-block { background: #f4f4f4; border: 1.5px solid #333; border-radius: 4px; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
-.side-search-input { width: 100%; padding: 6px 8px; border: 1px solid #ccc; border-radius: 3px; font-family: inherit; font-size: 12px; outline: none; background: #ffffff; }
-.side-search-input:focus { border-color: #1a5fa8; }
-.hbtn.search-btn { background: #333; color: #fff; padding: 6px 0; font-size: 11px; width: 100%; }
-.hbtn.search-btn:hover { background: #000; }
-
-/* 글씨 크기 조절 */
-.font-controls { display: flex; flex-direction: column; gap: 6px; background: #fdfdfd; padding: 6px 8px; border: 1.5px solid #ccc; border-radius: 4px; }
-.fc-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.fc-label { font-size: 11px; font-weight: bold; color: #555; }
-.fc-row .hbtn { padding: 4px 6px; min-width: 28px; font-size: 11px; }
-
-/* 앱 관리 드롭다운 */
-.dropdown-wrapper { position: relative; width: 100%; }
-.dropdown-wrapper > .hbtn { width: 100%; display: flex; justify-content: space-between; align-items: center; }
-.dropdown-content {
-  display: none; position: absolute; top: 100%; right: 0; margin-top: 5px;
-  background: #fdfdfd; border: 1.5px solid #333; border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 200;
-  flex-direction: column; gap: 6px; padding: 10px; min-width: 160px;
-}
-.dropdown-content.show { display: flex; }
-
-/* 공용 모달 */
-.modal-overlay { display: none; position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,0.55); align-items: center; justify-content: center; }
-.modal-overlay.open { display: flex; }
-.modal-box { background: #fff; border-radius: 10px; padding: 28px 26px 22px; max-width: 360px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,0.25); text-align: center; }
-.modal-icon { font-size: 34px; margin-bottom: 10px; }
-.modal-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
-.modal-desc { font-size: 13px; color: #555; line-height: 1.7; margin-bottom: 14px; }
-.modal-desc strong { color: #cc2222; }
-.modal-file-name { font-size: 12px; color: #333; background: #f4f4f4; border-radius: 4px; padding: 7px 10px; margin-bottom: 18px; word-break: break-all; text-align: left; }
-.modal-btns { display: flex; gap: 10px; }
-.modal-btn { flex: 1; padding: 10px 0; border-radius: 6px; font-size: 14px; font-family: inherit; cursor: pointer; font-weight: bold; border: none; transition: opacity 0.15s; }
-.modal-btn:hover { opacity: 0.85; }
-.modal-btn.cancel { background: #eee; color: #444; }
-.modal-btn.primary { background: #1a5fa8; color: #fff; }
-.modal-btn.danger { background: #b72828; color: #fff; }
-
-/* 비밀번호 변경 모달 */
-#pw-modal .step { display: none; }
-#pw-modal .step.active { display: block; }
-.pw-step-label { font-size: 12px; color: #888; margin-bottom: 14px; display: flex; justify-content: center; gap: 8px; }
-.pw-step-label span { padding: 2px 8px; border-radius: 10px; background: #eee; color: #aaa; font-size: 11px; }
-.pw-step-label span.on { background: #1a5fa8; color: #fff; }
-.pw-pin-dots { display: flex; gap: 14px; justify-content: center; margin-bottom: 18px; }
-.pw-pin-dot { width: 13px; height: 13px; border-radius: 50%; background: #ddd; transition: all 0.12s; }
-.pw-pin-dot.filled { background: #1a5fa8; transform: scale(1.2); }
-.pw-numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-.pw-num-btn { background: #f4f4f4; color: #111; border: 1px solid #ddd; border-radius: 8px; font-size: 20px; padding: 14px 0; cursor: pointer; user-select: none; font-family: inherit; }
-.pw-num-btn:active { background: #ddd; transform: scale(0.95); }
-.pw-num-btn.del { font-size: 14px; color: #888; }
-.pw-error { font-size: 12px; color: #cc2222; height: 16px; opacity: 0; transition: opacity 0.2s; margin-bottom: 6px; }
-.pw-error.show { opacity: 1; }
-
-/* 테이블 */
-#table-wrap { overflow: auto; max-height: calc(100vh - 280px); -webkit-overflow-scrolling: touch; transition: max-height 0.3s ease; }
-table { border-collapse: collapse; width: max-content; min-width: 100%; border: 2px solid #111111; }
-
-thead th { position: sticky; top: 0; z-index: 50; background: #f0f0f0; border-bottom: 2px solid #111111; border-right: 1px solid #aaa; padding: 12px; font-size: 15px; }
-thead th:first-child { position: sticky; left: 0; z-index: 60; background: #e8e8e8; border-right: 2px solid #111111; }
-
-td.date-cell { position: sticky; left: 0; z-index: 10; background: #f4f4f4; border-right: 2px solid #111111; border-bottom: 1px solid #ddd; text-align: center; padding: 10px; width: 80px; cursor: pointer; transition: background 0.2s; }
-.date-cell:hover { background: #e8e8e8; }
-.date-label { font-size: 13px; font-weight: 700; display: block; }
-.sun .date-label { color: #cc2222; }
-.sat .date-label { color: #1a55bb; }
-.day-row { transition: height 0.2s; }
-.day-row.expanded-row td { height: 260px !important; vertical-align: top; }
-th.year-col { cursor: pointer; }
-th.year-col:hover { background: #dcdcdc; }
-.year-title-text { display: block; }
-th.collapsed-year { width: 36px !important; min-width: 36px !important; max-width: 36px !important; padding: 0 !important; background: #ebebeb; }
-th.collapsed-year:hover { background: #dfdfdf; }
-th.collapsed-year .year-title-text { writing-mode: vertical-rl; text-orientation: upright; padding: 10px 0; font-size: 13px; letter-spacing: 2px; margin: 0 auto; color: #888; }
-td.entry-cell.collapsed-year { width: 36px !important; min-width: 36px !important; max-width: 36px !important; padding: 0 !important; background: #f8f8f8; cursor: pointer; border-right: 1px dashed #ccc; }
-td.entry-cell.collapsed-year:hover { background: #eeeeee; }
-td.entry-cell.collapsed-year > * { display: none !important; }
-
-td.entry-cell { border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; vertical-align: top; width: 220px; padding: 0 !important; height: 1px; }
-.entry-container { display: flex; flex-direction: column; height: 100%; }
-
-/* 상단: 캘린더 칸 */
-.calendar-part { background: #e8f0fe; border: 1px solid #b3d4fc; border-radius: 6px; margin: 6px 6px 0 6px; padding: 6px 8px; display: none; }
-.cal-event-line { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
-.cal-event-line:last-child { margin-bottom: 0; }
-.cal-event-text { flex: 1; font-size: calc(var(--diary-fs) - 2px); color: #1967d2; font-weight: 700; white-space: pre-wrap; word-break: break-all; }
-.cal-del-btn { cursor: pointer; color: #888; font-size: 10px; padding: 2px 5px; border-radius: 4px; background: #e0e0e0; transition: all 0.2s; white-space: nowrap; margin-left: 6px; user-select: none; }
-.cal-del-btn:hover { background: #ffcdd2; color: #d32f2f; }
-
-/* 중단: 일기 칸 */
-.diary-part { flex: 1; padding: 12px; cursor: text; min-height: 50px; }
-
-/* 독서 기록 추가 버튼 */
-.reading-add { display: none; text-align: right; padding: 4px 8px 6px; font-size: 11px; color: #aaa; cursor: pointer; user-select: none; opacity: 0; -webkit-tap-highlight-color: transparent; }
-#table-wrap.reading-mode-active .reading-add { display: none !important; }
-
-/* 하단: 독서 기록 칸 */
-.reading-part { border-top: 1px solid #e5e5e5; background: #fdfdfd; padding: 6px 12px; cursor: text; min-height: 32px; transition: all 0.2s; }
-.reading-part .cell-text:empty::before { content: '📖 독서 기록...'; color: #ccc; font-size: 11px; }
-.reading-part:hover { background: #f0f8ff; }
-
-.cell-text { display: block; font-size: var(--diary-fs); line-height: 1.6; white-space: pre-wrap; min-height: 20px; word-break: break-all; }
-.cell-textarea { width: 100%; display: block; border: 2px solid #111111; padding: 10px; font-size: var(--diary-fs); line-height: 1.6; resize: none; overflow: hidden; }
-
-/* 독서 모드 */
-#table-wrap.reading-mode-active .diary-part, #table-wrap.reading-mode-active .calendar-part { display: none !important; }
-#table-wrap.reading-mode-active .reading-part { display: block !important; border-top: none; background: #ffffff; min-height: 100px; padding: 12px; }
-#table-wrap.reading-mode-active td.entry-cell { background: #f4fbff; }
-
-.month-divider { background: #e0e0e0; cursor: pointer; }
-.month-divider td { padding: 10px; font-weight: 700; border-bottom: 2px solid #111111; }
-.collapsed-row { display: none; }
-
-#toast { position: fixed; bottom: 20px; right: 20px; background: #333; color: #fff; padding: 10px 20px; border-radius: 30px; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 9600; font-size: 14px; }
-#toast.show { opacity: 1; }
-
-/* 보관함 메뉴 (메모 1 안, 바로 입력 + 자동 저장) */
-.memo-label-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 26px; margin-bottom: 5px; }
-.memo-label-row .memo-label { margin-bottom: 0; }
-.secret-chips { display: flex; gap: 5px; flex-wrap: wrap; }
-.memo-label-row .memo-label { cursor: pointer; padding: 3px 10px; border-radius: 12px; font-size: 12px; user-select: none; -webkit-tap-highlight-color: transparent; }
-.memo-label-row .memo-label.on { background: #333; color: #fff; }
-.secret-chip { border: 1.5px solid #333; background: #fff; color: #111; border-radius: 12px; padding: 2px 9px; font-size: 11px; font-weight: bold; font-family: inherit; cursor: pointer; }
-.secret-chip.open { background: #1a5fa8; border-color: #1a5fa8; color: #fff; }
-.secret-chip.add { border-style: dashed; color: #888; }
-.secret-overlay { display: none; flex-direction: column; position: absolute; inset: 0; z-index: 5; background: #fff; border: 2px solid #1a5fa8; border-radius: 4px; padding: 10px; overflow-y: auto; }
-.secret-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
-.secret-title-input { flex: 1; min-width: 0; font-family: inherit; font-size: 15px; font-weight: bold; padding: 6px 8px; border: 1px solid transparent; border-radius: 4px; background: #f4f4f4; }
-.secret-title-input:focus { border-color: #1a5fa8; outline: none; background: #fff; }
-.secret-text { flex: 1; width: 100%; min-height: 0; resize: none; font-family: inherit; font-size: var(--memo-fs); line-height: 1.6; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #111; white-space: pre-wrap; word-break: break-all; }
-.secret-text:focus { border-color: #1a5fa8; outline: none; }
-
-#undo-toast { display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 8px 8px 8px 18px; border-radius: 30px; z-index: 9700; font-size: 14px; align-items: center; gap: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); white-space: nowrap; }
-#undo-toast.show { display: flex; }
-#undo-btn { background: #ffb300; color: #111; border: none; border-radius: 20px; padding: 8px 14px; font-weight: bold; font-family: inherit; font-size: 14px; cursor: pointer; }
-
-/* 모바일 연도 이동 줄 */
-#year-bar { display: none; }
-
-/* 하루 대표 사진 */
-.entry-container { position: relative; }
-.photo-part { display: none; padding: 6px 6px 0 6px; cursor: zoom-in; }
-.photo-part img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; display: block; background: #eee; }
-.photo-add { position: absolute; top: 4px; left: 4px; z-index: 3; width: 30px; height: 30px; border-radius: 50%; border: 1px solid #ccc; background: rgba(255,255,255,0.92); font-size: 15px; padding: 0; cursor: pointer; display: none; opacity: 0; transition: opacity 0.15s; -webkit-tap-highlight-color: transparent; }
-td.entry-cell.is-today .photo-add, td.entry-cell.editing .photo-add { display: block; }
-@media (hover: hover) { td.entry-cell:hover .photo-add { display: block; } td.entry-cell .photo-add:hover { opacity: 1; } }
-td.entry-cell.has-photo .photo-add { display: none !important; }
-#table-wrap.reading-mode-active .photo-part, #table-wrap.reading-mode-active .photo-add { display: none !important; }
-#photo-viewer { display: none; position: fixed; inset: 0; z-index: 9800; background: rgba(0,0,0,0.92); flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; }
-#photo-viewer.open { display: flex; }
-#pv-date { color: #ddd; font-size: 14px; }
-#pv-img { max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 6px; }
-#pv-bar { display: flex; gap: 8px; }
-#pv-bar .hbtn { padding: 12px 16px; font-size: 14px; }
-
-/* 구글 로그인 화면 */
-#login-overlay { display: none; position: fixed; inset: 0; z-index: 9500; background: #111; color: #fff; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
-
-/* 모바일 */
-@media (max-width: 768px) {
-  #header-main-row { flex-direction: column !important; gap: 10px; width: 100%; }
-  #header { position: relative !important; transform: none !important; padding: 15px 12px; box-shadow: none; border-bottom: 2px solid #111; }
-  #table-wrap { max-height: none !important; overflow-x: auto !important; overflow-y: hidden !important; width: 100vw; }
-
-  #app-title { display: none; }
-  .memo-row { width: 100%; flex-direction: column; gap: 8px; }
-
-  /* 기본은 메모 1, 버튼을 누르면 메모 2 */
-  .memo-wrap:nth-child(2) { display: none; }
-  .memo-row.show-memo2 .memo-wrap:nth-child(1) { display: none; }
-  .memo-row.show-memo2 .memo-wrap:nth-child(2) { display: flex; }
-  .memo-container { height: calc(100dvh - 320px) !important; min-height: 300px !important; }
-  .secret-chip { padding: 8px 14px; font-size: 14px; }
-  .memo-label-row { min-height: 0; }
-  .memo-box { font-size: 15px; }
-
-  #year-bar { display: flex; position: sticky; top: 0; z-index: 95; background: #fff; border-bottom: 2px solid #111; }
-  #year-bar button { flex: 1; border: none; background: #f4f4f4; font-family: inherit; font-size: 15px; font-weight: bold; color: #333; padding: 14px 0; cursor: pointer; }
-  #year-bar button:active { background: #ddd; }
-  #year-bar button:disabled { visibility: hidden; }
-  .photo-add { width: 36px; height: 36px; font-size: 18px; opacity: 1; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
-  #year-bar #yb-cur { flex: 1.2; background: #1a5fa8; color: #fff; }
-  .mobile-only { display: block !important; }
-  #btn-memo-switch { padding: 14px 0; font-size: 15px; border-radius: 6px; }
-
-  .desktop-only, #btn-reading-mode, #btn-sync-calendar, #btn-toggle-years, #app-manage-wrapper, #btn-lock-app { display: none !important; }
-
-  .header-btns { width: 100%; display: flex; flex-direction: column; gap: 8px; min-width: unset; margin-top: 4px; }
-
-  .side-search-block { width: 100%; padding: 0; background: transparent; border: none; flex-direction: column; gap: 8px; }
-  .side-search-input { padding: 12px; font-size: 15px; border: 2px solid #ccc; border-radius: 6px; }
-  .side-search-input:focus { border-color: #1a5fa8; }
-
-  #btn-search-diary, #btn-search-memo { flex: 1; padding: 14px 0; font-size: 15px; border-radius: 6px; }
-
-  #btn-today { padding: 14px 0; font-size: 16px; margin: 0; border-radius: 6px; }
-
-  td.date-cell { width: 60px !important; min-width: 60px !important; padding: 10px 2px !important; }
-  td.entry-cell { width: calc(100vw - 60px) !important; max-width: calc(100vw - 60px) !important; }
-  td.entry-cell.collapsed-year, th.collapsed-year { width: 28px !important; min-width: 28px !important; max-width: 28px !important; padding: 0 !important; }
-
-  .day-row.expanded-row td { height: 280px !important; }
-}
 </style>
+<script type="module">
+import { initializeApp as At } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getDatabase as Yt, ref as Ft, child as Xt, endAt as jt, get as qt, onValue as Ht, orderByKey as Nt, query as Ut, runTransaction as Wt, set as zt, startAt as Kt } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import { initializeAuth as Vt, indexedDBLocalPersistence as Gt, browserLocalPersistence as Jt, signOut as Qt, onAuthStateChanged as Zt, signInWithPopup as en, GoogleAuthProvider as tn, browserPopupRedirectResolver as nn } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+const on = {
+  apiKey: "AIzaSyAotiA_X_gMBGNnuSuiXezNK19Qxtgy6ro",
+  authDomain: "diary-f82d2.firebaseapp.com",
+  databaseURL: "https://diary-f82d2-default-rtdb.firebaseio.com",
+  projectId: "diary-f82d2",
+  storageBucket: "diary-f82d2.firebasestorage.app",
+  messagingSenderId: "84875232611",
+  appId: "1:84875232611:web:4bd20877788cb5fdd93f56"
+}, ft = At(on), gt = Yt(ft), le = Vt(ft, { persistence: [Gt, Jt] }), an = (e, t) => Ft(gt, t), sn = (e) => Zt(le, e), ln = () => en(le, new tn(), nn), cn = () => Qt(le), rn = () => le.currentUser ? le.currentUser.getIdToken() : Promise.resolve(null), dn = !1, un = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  child: Xt,
+  db: gt,
+  endAt: jt,
+  get: qt,
+  idToken: rn,
+  isDemo: dn,
+  onAuth: sn,
+  onValue: Ht,
+  orderByKey: Nt,
+  query: Ut,
+  ref: an,
+  runTransaction: Wt,
+  set: zt,
+  signIn: ln,
+  signOut: cn,
+  startAt: Kt
+}, Symbol.toStringTag, { value: "Module" }));
+let X = un;
+const g = null, h = (e, t) => X.ref(e, t), mn = (e, t) => X.set(e, t), He = (e) => X.get(e), V = (e, t, n) => X.onValue(e, t, n), ht = (e, t, n) => X.runTransaction(e, t, n), fn = (e) => X.onAuth(e), gn = () => X.signIn(), hn = () => X.signOut(), pt = () => X.isDemo;
+async function pn(e) {
+  try {
+    const t = await e.slice(0, 262144).arrayBuffer(), n = new DataView(t);
+    if (n.getUint16(0) === 65496) {
+      let o = 2;
+      for (; o + 4 < n.byteLength; ) {
+        const a = n.getUint16(o);
+        if ((a & 65280) !== 65280 || a === 65498) break;
+        const s = n.getUint16(o + 2);
+        if (a === 65505 && n.getUint32(o + 4) === 1165519206) {
+          const l = yn(n, o + 10);
+          if (l) return { ...l, from: "exif" };
+          break;
+        }
+        o += 2 + s;
+      }
+    }
+  } catch {
+  }
+  if (e.lastModified && Date.now() - e.lastModified > 600 * 1e3) {
+    const t = new Date(e.lastModified);
+    return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate(), from: "file" };
+  }
+  return null;
+}
+function yn(e, t) {
+  const n = e.getUint16(t) === 18761, o = (m) => e.getUint16(m, n), a = (m) => e.getUint32(m, n), s = (m) => {
+    const y = a(m + 4), v = y > 4 ? t + a(m + 8) : m + 8;
+    let x = "";
+    for (let b = 0; b < y - 1 && v + b < e.byteLength; b++) x += String.fromCharCode(e.getUint8(v + b));
+    return x;
+  }, l = t + a(t + 4);
+  let i = "", u = 0;
+  for (let m = 0, y = o(l); m < y; m++) {
+    const v = l + 2 + m * 12, x = o(v);
+    x === 34665 ? u = t + a(v + 8) : x === 306 && (i = s(v));
+  }
+  if (u)
+    for (let m = 0, y = o(u); m < y; m++) {
+      const v = u + 2 + m * 12;
+      if (o(v) === 36867) {
+        i = s(v) || i;
+        break;
+      }
+    }
+  const c = /^(\d{4}):(\d{2}):(\d{2})/.exec(i);
+  if (!c) return null;
+  const d = +c[1], r = +c[2], f = +c[3];
+  return d < 1990 || r < 1 || r > 12 || f < 1 || f > 31 ? null : { y: d, m: r, d: f };
+}
+let xe = 0;
+function E(e, t) {
+  return mn(e, t).catch((n) => {
+    throw console.warn(n), Date.now() - xe > 4e3 && (xe = Date.now(), w("⚠️ 저장 실패! 로그인·인터넷 연결을 확인하세요", 6e3)), n;
+  });
+}
+window.addEventListener("unhandledrejection", (e) => {
+  e.preventDefault();
+});
+let Ze = !1;
+function G(e) {
+  console.warn(e), Ze || (Ze = !0, w("⚠️ 데이터를 읽을 수 없어요. 허용된 구글 계정으로 로그인했는지 확인하세요", 7e3));
+}
+const wn = "641946222063-seeq6pj5vr09bv4qhh9ju5nf8rq3agea.apps.googleusercontent.com", vn = "AIzaSyBEu0o3ExTILQHYzS7RORowlEYpTA4uQac", p = [2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033], yt = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], wt = ["일", "월", "화", "수", "목", "금", "토"], et = "diary_pw";
+let K = {}, R = {}, N = {}, D = {}, T = { 1: "", 2: "" }, M = null, te = null, tt = "", Q = 0, B = !1;
+const Y = /* @__PURE__ */ new Set([(/* @__PURE__ */ new Date()).getMonth() + 1]);
+function nt(e) {
+  const t = parseInt(e.className.match(/month-(\d+)/)[1]);
+  e.classList.toggle("collapsed-row", !Y.has(t));
+}
+let Me = !1, S = [], H = null;
+const ie = (/* @__PURE__ */ new Date()).getFullYear();
+S = p.filter((e) => e < ie - 4 || e > ie);
+window.innerWidth <= 768 && (S = p.filter((e) => e !== ie));
+let I = { diary: !1, reading: !1, calendar: !1, deletedCal: !1 }, ot = !1;
+window.setMobileMemo = function(e) {
+  document.querySelector(".memo-row").classList.toggle("show-memo2", e === 2);
+  const t = document.getElementById("btn-memo-switch");
+  t && (t.textContent = e === 2 ? "📝 메모 1 보기" : "📝 메모 2 보기");
+};
+window.toggleMobileMemo = function() {
+  const e = document.querySelector(".memo-row").classList.contains("show-memo2");
+  setMobileMemo(e ? 1 : 2);
+};
+window.lockApp = function() {
+  localStorage.removeItem("diary_auto_login"), location.reload();
+};
+window.googleLogout = async function() {
+  try {
+    await hn();
+  } catch {
+  }
+  localStorage.removeItem("diary_auto_login"), localStorage.removeItem(xt), location.reload();
+};
+window.toggleAppMenu = function(e) {
+  e.stopPropagation();
+  const t = document.getElementById("app-manage-menu");
+  t.classList.toggle("show"), t.classList.contains("show") && Ne().catch(() => {
+  });
+};
+window.addEventListener("click", (e) => {
+  const t = document.getElementById("app-manage-menu");
+  t && t.classList.contains("show") && !e.target.closest("#app-manage-wrapper") && t.classList.remove("show");
+});
+let we = parseInt(localStorage.getItem("memo_fs")) || 14, ve = parseInt(localStorage.getItem("diary_fs")) || 14;
+function vt() {
+  document.documentElement.style.setProperty("--memo-fs", we + "px"), document.documentElement.style.setProperty("--diary-fs", ve + "px");
+}
+vt();
+window.changeFontSize = function(e, t) {
+  e === "memo" ? (we = Math.max(10, Math.min(32, we + t)), localStorage.setItem("memo_fs", we)) : (ve = Math.max(10, Math.min(32, ve + t)), localStorage.setItem("diary_fs", ve)), vt();
+};
+window.exportToExcel = Ge;
+window.openPwModal = Rt;
+window.closePwModal = Je;
+document.getElementById("btn-clean-calendar").onclick = async () => {
+  if (!confirm(`일기장에 섞여버린 기존 캘린더 일정([🗓️...])들을 자동으로 모두 지우시겠습니까?
+
+(직접 쓰신 진짜 일기는 안전하게 100% 보존됩니다!)`)) return;
+  w("일기장 대청소 중...");
+  let e = 0, t = { ...K };
+  for (let n in t) {
+    let o = t[n];
+    if (o && o.includes("[🗓️")) {
+      let s = o.split(`
+`).filter((l) => !l.trim().includes("[🗓️"));
+      t[n] = s.join(`
+`).trim(), e++;
+    }
+  }
+  try {
+    await E(h(g, "diary_data"), t), await E(h(g, "calendar_data"), {}), await E(h(g, "deleted_calendar_data"), {}), alert(`✨ 청소 완료!
+총 ${e}일 치의 일기에서 과거 캘린더 흔적을 싹 지웠습니다.
+
+이제 우측의 [📅 캘린더 연동] 버튼을 다시 눌러서 예쁜 박스형태로 캘린더를 새로 받아주세요!`);
+  } catch (n) {
+    alert("청소 중 오류 발생: " + n.message);
+  }
+};
+let ke = null;
+function Et(e, t) {
+  const n = document.getElementById("undo-toast");
+  document.getElementById("undo-msg").textContent = e, n.classList.add("show"), document.getElementById("undo-btn").onclick = () => {
+    clearTimeout(ke), n.classList.remove("show"), t();
+  }, clearTimeout(ke), ke = setTimeout(() => n.classList.remove("show"), 6e3);
+}
+window.deleteCalendarLine = function(e, t, n) {
+  e.stopPropagation();
+  const o = decodeURIComponent(n), a = N[t] || "", s = D[t] ? [...D[t]] : null;
+  let l = a.split(`
+`).filter((i) => i !== o).join(`
+`).trim();
+  N[t] = l, E(h(g, "calendar_data/" + t), l), D[t] || (D[t] = []), D[t].includes(o) || (D[t].push(o), E(h(g, "deleted_calendar_data/" + t), D[t])), P(!1, _), Et("일정 삭제됨", () => {
+    N[t] = a, E(h(g, "calendar_data/" + t), a), s === null ? (delete D[t], E(h(g, "deleted_calendar_data/" + t), null)) : (D[t] = s, E(h(g, "deleted_calendar_data/" + t), s)), P(!1, _), w("복구됨 ↩️");
+  });
+};
+let Z = null;
+const pe = {};
+function Re(e) {
+  return pe[e] || (pe[e] = new Promise((t, n) => {
+    const o = document.createElement("script");
+    o.src = e, o.async = !0, o.onload = t, o.onerror = () => {
+      delete pe[e], o.remove(), n(new Error("불러오기 실패"));
+    }, document.head.appendChild(o);
+  })), pe[e];
+}
+function Ne() {
+  return window.XLSX ? Promise.resolve(window.XLSX) : Re("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js").then(() => window.XLSX);
+}
+let ye = null;
+function St() {
+  return ye || (ye = Promise.all([
+    Re("https://apis.google.com/js/api.js").then(() => new Promise((e, t) => gapi.load("client", { callback: e, onerror: t }))).then(() => gapi.client.init({ apiKey: vn, discoveryDocs: ["https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest"] })),
+    Re("https://accounts.google.com/gsi/client")
+  ]).then(() => {
+    Z = google.accounts.oauth2.initTokenClient({ client_id: wn, scope: "https://www.googleapis.com/auth/calendar.readonly", callback: () => {
+    } });
+  }).catch((e) => {
+    throw ye = null, e;
+  })), ye;
+}
+if (window.innerWidth > 768 && !pt()) {
+  const e = window.requestIdleCallback || ((t) => setTimeout(t, 3e3));
+  window.addEventListener("load", () => e(() => St().catch(() => {
+  })), { once: !0 });
+}
+document.getElementById("btn-sync-calendar").onclick = async () => {
+  if (pt()) {
+    w("미리보기에서는 캘린더 연동을 할 수 없어요");
+    return;
+  }
+  if (!Z) {
+    w("구글 캘린더 준비 중...");
+    try {
+      await St();
+    } catch {
+      alert("구글 캘린더를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.");
+      return;
+    }
+  }
+  Z.callback = async (e) => {
+    if (e.error !== void 0) {
+      w("캘린더 권한을 받지 못했어요");
+      return;
+    }
+    await En();
+  }, gapi.client.getToken() === null ? Z.requestAccessToken({ prompt: "consent" }) : Z.requestAccessToken({ prompt: "" });
+};
+function at(e) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(e)) {
+    const [n, o, a] = e.split("-").map(Number);
+    return new Date(n, o - 1, a);
+  }
+  const t = new Date(e);
+  return new Date(t.getFullYear(), t.getMonth(), t.getDate());
+}
+async function En() {
+  w("캘린더 데이터 동기화 중...");
+  try {
+    const e = (/* @__PURE__ */ new Date()).getFullYear();
+    let t = [], n;
+    do {
+      const s = await gapi.client.calendar.events.list({
+        calendarId: "primary",
+        timeMin: new Date(e - 1, 0, 1).toISOString(),
+        timeMax: new Date(e + 2, 11, 31).toISOString(),
+        showDeleted: !1,
+        singleEvents: !0,
+        maxResults: 250,
+        orderBy: "startTime",
+        pageToken: n
+      });
+      t = t.concat(s.result.items || []), n = s.result.nextPageToken;
+    } while (n && t.length < 1e4);
+    if (!t || t.length === 0) return alert("동기화할 일정이 비어있습니다.");
+    let o = 0;
+    const a = { ...N };
+    t.forEach((s) => {
+      const l = s.start.dateTime || s.start.date;
+      if (!l) return;
+      const i = s.end && (s.end.dateTime || s.end.date), u = !!s.start.date, c = at(l);
+      let d = i ? at(i) : c;
+      if (u)
+        d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+      else if (i) {
+        const m = new Date(i);
+        m.getHours() === 0 && m.getMinutes() === 0 && m > new Date(l) && (d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
+      }
+      d < c && (d = c);
+      const r = `[🗓️ ${s.summary || "(제목 없음)"}]`, f = new Date(c);
+      for (let m = 0; f <= d && m < 62; m++, f.setDate(f.getDate() + 1)) {
+        const y = f.getFullYear();
+        if (!p.includes(y)) continue;
+        const v = `${y}-${f.getMonth() + 1}-${f.getDate()}`;
+        if (D[v] && D[v].includes(r)) continue;
+        const x = a[v] || "";
+        x.split(`
+`).includes(r) || (a[v] = x ? x + `
+` + r : r, o++);
+      }
+    }), o > 0 ? (await E(h(g, "calendar_data"), a), alert(`🎉 구글 캘린더 연동 완료!
+총 ${o}건이 배치되었습니다.`)) : alert("새롭게 추가된 일정이 없습니다.");
+  } catch (e) {
+    alert("캘린더 통신 실패: " + e.message);
+  }
+}
+const xt = "diary_memo_cache", W = {}, ce = { 1: null, 2: null }, Ee = { 1: null, 2: null }, Ce = { 1: !1, 2: !1 };
+let ee = !1;
+function Ue() {
+  try {
+    localStorage.setItem(xt, JSON.stringify({ 1: T[1], 2: T[2] }));
+  } catch {
+  }
+}
+function Ae(e, t) {
+  const n = document.getElementById(`memo-edit-${e}`);
+  if (n.value !== t) {
+    const o = document.activeElement === n, a = n.selectionStart, s = n.selectionEnd;
+    if (n.value = t, o) {
+      const l = t.length;
+      n.setSelectionRange(Math.min(a, l), Math.min(s, l));
+    }
+  }
+  Te(document.getElementById("search-input").value.trim().toLowerCase(), _);
+}
+function re(e) {
+  if (clearTimeout(W[e]), W[e] = null, !ee) return;
+  if (Ee[e]) {
+    Ce[e] = !0;
+    return;
+  }
+  const t = T[e], n = ce[e] ?? "";
+  Ee[e] = ht(h(g, `memos/memo${e}`), (o) => {
+    if (o === null && n !== "") return t;
+    const a = o ?? "";
+    if (a === n || a === t) return t;
+  }, { applyLocally: !1 }).then((o) => {
+    const a = o.snapshot.exists() ? String(o.snapshot.val()) : "";
+    o.committed ? (ce[e] = t, Ue()) : xn(e, n, t, a);
+  }).catch((o) => {
+    console.warn(o), Date.now() - xe > 4e3 && (xe = Date.now(), w("⚠️ 메모 저장 실패! 로그인·인터넷 연결을 확인하세요", 6e3));
+  }).finally(() => {
+    Ee[e] = null, Ce[e] && (Ce[e] = !1, re(e));
+  });
+}
+function Sn(e, t) {
+  const n = Math.min(e.length, t.length);
+  let o = 0;
+  for (; o < n && e[o] === t[o]; ) o++;
+  let a = 0;
+  for (; a < n - o && e[e.length - 1 - a] === t[t.length - 1 - a]; ) a++;
+  return { p: o, s: a, removed: e.slice(o, e.length - a), added: t.slice(o, t.length - a) };
+}
+function bt(e, t, n) {
+  if (t === e) return n;
+  const { p: o, s: a, removed: s, added: l } = Sn(e, t);
+  if (s || !l) return null;
+  if (o === 0) return l + n;
+  const i = e.slice(Math.max(0, o - 30), o), u = n.indexOf(i);
+  if (u >= 0 && n.indexOf(i, u + 1) === -1) return n.slice(0, u + i.length) + l + n.slice(u + i.length);
+  if (a > 0) {
+    const c = e.slice(e.length - a, e.length - a + 30), d = n.indexOf(c);
+    if (d >= 0 && n.indexOf(c, d + 1) === -1) return n.slice(0, d) + l + n.slice(d);
+  }
+  return a === 0 ? n + l : null;
+}
+function xn(e, t, n, o) {
+  const a = bt(t, n, o);
+  ce[e] = o, a !== null ? (T[e] = a, Ae(e, a), a !== o && (re(e), w("다른 기기에서 바뀐 메모와 합쳤어요 ✓", 3e3))) : (T[e] = o, Ae(e, o), Ue(), showConflict(`메모 ${e}`, n));
+}
+window.showConflict = function(e, t) {
+  document.getElementById("conflict-title").textContent = `${e}: 이 기기에서 쓰던 내용`, document.getElementById("conflict-text").value = t, document.getElementById("conflict-modal").classList.add("open");
+};
+document.getElementById("btn-conflict-copy").onclick = () => {
+  Lt(document.getElementById("conflict-text").value).then(() => w("복사됨 📋")).catch(() => w("복사 실패"));
+};
+document.getElementById("btn-conflict-close").onclick = () => document.getElementById("conflict-modal").classList.remove("open");
+function It() {
+  [1, 2].forEach((e) => {
+    W[e] && re(e);
+  });
+}
+window.addEventListener("pagehide", It);
+document.addEventListener("visibilitychange", () => {
+  document.visibilityState === "hidden" && It();
+});
+document.addEventListener("touchmove", (e) => {
+  const t = document.activeElement;
+  t && t.classList && t.classList.contains("memo-edit") && !(e.target.closest && e.target.closest(".memo-container")) && t.blur();
+}, { passive: !0 });
+function bn() {
+  [1, 2].forEach((e) => {
+    const t = document.getElementById(`memo-edit-${e}`), n = document.getElementById(`memo-disp-${e}`);
+    t.addEventListener("input", (o) => {
+      T[e] = o.target.value, n.innerHTML = F(o.target.value), clearTimeout(W[e]), W[e] = setTimeout(() => re(e), 800);
+    }), t.addEventListener("scroll", () => {
+      n.scrollTop = t.scrollTop;
+    }), t.addEventListener("blur", () => {
+      W[e] && re(e), Te(document.getElementById("search-input").value.trim().toLowerCase(), _);
+    });
+  });
+}
+let st = !1;
+function lt(e) {
+  document.querySelector(".memo-row").classList.remove("syncing"), [1, 2].forEach((t) => {
+    const n = document.getElementById(`memo-edit-${t}`);
+    n.value !== T[t] && (n.value = T[t]), n.readOnly = !e, n.placeholder = e ? `메모 ${t}...` : "⚠️ 메모를 불러오지 못했습니다. 새로고침 해주세요";
+  }), e && !st && (bn(), st = !0), Te(document.getElementById("search-input").value.trim().toLowerCase(), _);
+}
+function In() {
+  V(h(g, "memos"), (e) => {
+    const t = e.exists() && e.val() || {};
+    [1, 2].forEach((n) => {
+      const o = String(t["memo" + n] ?? "");
+      if (!ee) {
+        ce[n] = o, T[n] = o;
+        return;
+      }
+      W[n] || Ee[n] || (ce[n] = o, T[n] !== o && (T[n] = o, Ae(n, o)));
+    }), ee || (ee = !0, lt(!0)), Ue();
+  }, (e) => {
+    G(e), ee || (lt(!1), w("메모 불러오기 실패 ⚠️"));
+  });
+}
+const L = {
+  1: { menus: [], open: -1, timer: null, path: "secrets/menus", base: null, saving: null, again: !1 },
+  2: { menus: [], open: -1, timer: null, path: "secrets/menus2", base: null, saving: null, again: !1 }
+};
+let ne = !1;
+const C = (e, t) => document.getElementById(`secret-${t}-${e}`);
+function U(e) {
+  const t = L[e];
+  C(e, "chips").innerHTML = t.menus.map(
+    (o, a) => `<button class="secret-chip${a === t.open ? " open" : ""}" onclick="openSecretMenu(${e},${a})">${F(o.t)}</button>`
+  ).join("") + `<button class="secret-chip add" onclick="addSecretMenu(${e})">＋</button>`;
+  const n = document.getElementById(`memo-label-${e}`);
+  n && n.classList.toggle("on", t.open < 0);
+}
+function We(e) {
+  const t = L[e], n = t.menus[t.open];
+  if (!n) return;
+  const o = C(e, "title-input"), a = C(e, "text");
+  if (document.activeElement !== o && (o.value = n.t), a.value !== (n.x || "")) {
+    const s = document.activeElement === a, l = a.selectionStart, i = a.selectionEnd;
+    if (a.value = n.x || "", s) {
+      const u = a.value.length;
+      a.setSelectionRange(Math.min(l, u), Math.min(i, u));
+    }
+  }
+}
+const de = (e) => JSON.stringify(oe(e));
+function A(e) {
+  const t = L[e];
+  if (clearTimeout(t.timer), t.timer = null, !ne) return;
+  if (t.saving) {
+    t.again = !0;
+    return;
+  }
+  const n = oe(t.menus), o = JSON.stringify(n), a = de(t.base);
+  t.saving = ht(h(g, t.path), (s) => {
+    if (s === null && a !== "[]") return n;
+    const l = de(s);
+    if (l === a || l === o) return n;
+  }, { applyLocally: !1 }).then((s) => {
+    s.committed ? t.base = n : Ln(e, oe(t.base), n, oe(s.snapshot.val()));
+  }).catch((s) => {
+    console.warn(s), w("⚠️ 보관함 저장 실패! 로그인·인터넷 연결을 확인하세요", 6e3);
+  }).finally(() => {
+    t.saving = null, t.again && (t.again = !1, A(e));
+  });
+}
+function Ln(e, t, n, o) {
+  const a = L[e], s = (c, d) => c.find((r) => r.t === d), l = o.map((c) => ({ ...c })), i = [];
+  n.forEach((c) => {
+    const d = s(t, c.t), r = s(l, c.t);
+    if (!d) {
+      r ? r.x !== c.x && i.push(c) : l.push({ ...c });
+      return;
+    }
+    if (c.x !== d.x) {
+      if (!r || r.x === d.x) {
+        r ? r.x = c.x : l.push({ ...c });
+        return;
+      }
+      if (r.x !== c.x) {
+        const f = bt(d.x, c.x, r.x);
+        f !== null ? r.x = f : i.push(c);
+      }
+    }
+  }), t.forEach((c) => {
+    if (s(n, c.t)) return;
+    const d = l.findIndex((r) => r.t === c.t && r.x === c.x);
+    d >= 0 && l.splice(d, 1);
+  });
+  const u = a.open >= 0 && a.menus[a.open] ? a.menus[a.open].t : null;
+  a.base = o, a.menus = l, a.open = u === null ? -1 : l.findIndex((c) => c.t === u), a.open < 0 ? C(e, "overlay").style.display = "none" : We(e), U(e), de(l) !== de(o) && A(e), i.length ? showConflict(i[0].t, i[0].x) : w("다른 기기에서 바뀐 보관함과 합쳤어요 ✓", 3e3);
+}
+function it(e) {
+  const t = L[e];
+  clearTimeout(t.timer), t.timer = setTimeout(() => A(e), 600);
+}
+function J(e) {
+  const t = L[e], n = t.menus[t.open];
+  n && (n.x = C(e, "text").value);
+}
+window.openSecretMenu = function(e, t) {
+  const n = L[e];
+  if (n.open === t) {
+    closeSecretOverlay(e);
+    return;
+  }
+  n.open >= 0 && (J(e), n.timer && A(e)), n.open = t, C(e, "overlay").style.display = "flex", We(e), U(e);
+};
+window.closeSecretOverlay = function(e) {
+  const t = L[e];
+  t.open >= 0 && (J(e), t.timer && A(e)), t.open = -1, document.activeElement && document.activeElement.blur && document.activeElement.blur(), C(e, "overlay").style.display = "none", U(e);
+};
+window.addSecretMenu = function(e) {
+  if (!ne) {
+    w("아직 불러오는 중이에요");
+    return;
+  }
+  const t = L[e], n = (prompt("새 메뉴 이름을 입력하세요 (예: 💳 카드, 와이파이)") || "").trim();
+  n && (t.open >= 0 && J(e), t.menus.push({ t: n.slice(0, 20), x: "" }), A(e), t.open = -1, openSecretMenu(e, t.menus.length - 1), C(e, "text").focus());
+};
+window.deleteSecretMenu = function(e) {
+  const t = L[e], n = t.menus[t.open];
+  n && confirm(`"${n.t}" 메뉴를 삭제할까요?
+(안에 적은 내용도 함께 사라집니다)`) && (t.menus.splice(t.open, 1), A(e), t.open = -1, C(e, "overlay").style.display = "none", U(e));
+};
+[1, 2].forEach((e) => {
+  const t = C(e, "text"), n = C(e, "title-input");
+  t.addEventListener("input", () => {
+    J(e), it(e);
+  }), t.addEventListener("blur", () => {
+    J(e), L[e].timer && A(e);
+  }), n.addEventListener("input", (o) => {
+    const a = L[e], s = a.menus[a.open];
+    if (!s) return;
+    const l = o.target.value.trim();
+    l && (s.t = l.slice(0, 20), U(e), it(e));
+  }), n.addEventListener("blur", (o) => {
+    const a = L[e], s = a.menus[a.open];
+    s && (o.target.value = s.t, a.timer && A(e));
+  });
+});
+function Lt(e) {
+  const t = () => new Promise((n, o) => {
+    const a = document.createElement("textarea");
+    a.value = e, a.setAttribute("readonly", ""), a.style.cssText = "position:fixed;top:0;left:0;opacity:0", document.body.appendChild(a), a.select();
+    let s = !1;
+    try {
+      s = document.execCommand("copy");
+    } catch {
+    }
+    a.remove(), s ? n() : o(new Error("copy failed"));
+  });
+  return navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(e).catch(t) : t();
+}
+window.copySecretLine = function(e) {
+  const t = C(e, "text"), n = t.value;
+  let o = "";
+  if (t.selectionStart !== t.selectionEnd)
+    o = n.slice(t.selectionStart, t.selectionEnd).trim();
+  else {
+    const a = t.selectionStart, s = n.lastIndexOf(`
+`, a - 1) + 1;
+    let l = n.indexOf(`
+`, a);
+    l === -1 && (l = n.length);
+    const i = n.slice(s, l).trim(), u = i.match(/\d[\d\- ]{5,}\d/);
+    o = u ? u[0].trim() : i;
+  }
+  if (!o) {
+    w("복사할 줄을 눌러 커서를 두세요");
+    return;
+  }
+  Lt(o).then(() => w("복사됨 📋")).catch(() => w("복사 실패"));
+};
+window.addEventListener("pagehide", () => {
+  [1, 2].forEach((e) => {
+    L[e].open >= 0 && J(e), L[e].timer && A(e);
+  });
+});
+document.addEventListener("visibilitychange", () => {
+  document.visibilityState === "hidden" && [1, 2].forEach((e) => closeSecretOverlay(e));
+});
+function oe(e) {
+  return (Array.isArray(e) ? e : Object.values(e || {})).filter((t) => t && t.t).map((t) => ({ t: String(t.t), x: t.x || "" }));
+}
+let De = !1;
+function $n() {
+  V(h(g, "secrets"), async (e) => {
+    const t = e.exists() && e.val() || {};
+    if (!t.v2) {
+      if (De) return;
+      De = !0;
+      try {
+        await E(h(g, "secrets/menus"), [{ t: "💳 카드", x: t.card || "" }, { t: "🏦 계좌번호", x: t.account || "" }]), await E(h(g, "secrets/v2"), !0), t.card !== void 0 && await E(h(g, "secrets/card"), null), t.account !== void 0 && await E(h(g, "secrets/account"), null);
+      } catch {
+        De = !1;
+      }
+      return;
+    }
+    [1, 2].forEach((n) => {
+      const o = L[n], a = oe(n === 1 ? t.menus : t.menus2), s = JSON.stringify(a);
+      if (ne && (o.timer || o.saving) || (o.base = a, de(o.menus) === s)) return;
+      const l = o.open >= 0 && o.menus[o.open] ? o.menus[o.open].t : null;
+      o.menus = a, l !== null && (o.open = a.findIndex((i) => i.t === l), o.open < 0 ? C(n, "overlay").style.display = "none" : We(n)), U(n);
+    }), ne || (ne = !0, U(1), U(2));
+  }, (e) => {
+    G(e), w("보관함 불러오기 실패 ⚠️");
+  });
+}
+const O = {};
+let $t = null, ue = null, ae = null;
+function he(e) {
+  return { y: e.slice(0, 4), md: e.slice(5) };
+}
+function ze(e, t) {
+  const n = e.querySelector(".photo-part");
+  if (!n) return;
+  const o = t[e.dataset.key.slice(5)];
+  if (o) {
+    if (n._src !== o) {
+      const a = new Image();
+      a.decoding = "async", a.alt = "대표 사진", a.src = o, n.innerHTML = "", n.appendChild(a), n._src = o;
+    }
+    n.style.display = "block", e.classList.add("has-photo");
+  } else
+    n.innerHTML = "", n._src = null, n.style.display = "none", e.classList.remove("has-photo");
+}
+function ct(e) {
+  const t = O[e] || {};
+  document.querySelectorAll(`td.entry-cell[data-year="${e}"]`).forEach((n) => ze(n, t));
+}
+function Ye(e, t) {
+  const { y: n, md: o } = he(e);
+  O[n] || (O[n] = {}), t ? O[n][o] = t : delete O[n][o];
+  const a = document.querySelector(`td.entry-cell[data-key="${e}"]`);
+  a && ze(a, O[n]);
+}
+function Bt(e) {
+  return new Promise((t, n) => {
+    const o = URL.createObjectURL(e), a = new Image();
+    a.onload = () => {
+      URL.revokeObjectURL(o), t(a);
+    }, a.onerror = () => {
+      URL.revokeObjectURL(o), n(new Error("사진을 읽을 수 없어요"));
+    }, a.src = o;
+  });
+}
+function se(e, t, n) {
+  const o = Math.min(1, t / Math.max(e.naturalWidth, e.naturalHeight)), a = Math.max(1, Math.round(e.naturalWidth * o)), s = Math.max(1, Math.round(e.naturalHeight * o)), l = document.createElement("canvas");
+  l.width = a, l.height = s;
+  const i = l.getContext("2d");
+  return i.fillStyle = "#fff", i.fillRect(0, 0, a, s), i.drawImage(e, 0, 0, a, s), l.toDataURL("image/jpeg", n);
+}
+function Bn(e) {
+  let t = 1100, n = 0.72, o = se(e, t, n);
+  for (; o.length > 27e4 && n > 0.46; )
+    n -= 0.08, o = se(e, t, n);
+  return o.length > 27e4 && (t = 900, o = se(e, t, 0.55)), o;
+}
+window.pickPhoto = function(e) {
+  $t = e, document.getElementById("photo-input").click();
+};
+async function Tt(e, t) {
+  const n = se(t, 360, 0.6), o = Bn(t), { y: a, md: s } = he(e);
+  return Ye(e, n), await Promise.all([E(h(g, `photo_thumbs/${a}/${s}`), n), E(h(g, `photos/${a}/${s}`), o)]), o;
+}
+document.getElementById("photo-input").onchange = async (e) => {
+  const t = e.target.files[0];
+  e.target.value = "";
+  const n = $t;
+  if (!(!t || !n)) {
+    w("사진 줄이는 중...", 15e3);
+    try {
+      const o = await Tt(n, await Bt(t));
+      w(`사진 저장 ✓ (${Math.round(o.length * 0.75 / 1024)}KB)`);
+    } catch (o) {
+      console.warn(o), w("⚠️ 사진 저장 실패: " + (o.message || "알 수 없는 오류"), 5e3);
+    }
+  }
+};
+let be = null;
+const Fe = (e) => {
+  const [t, n, o] = e.split("-").map(Number);
+  return `${t}-${n}-${o}`;
+}, Tn = (e, t, n) => `${e}-${String(t).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
+function Mt(e) {
+  const [t, n, o] = e.split("-").map(Number);
+  return `${t}년 ${n}월 ${o}일 ${wt[new Date(t, n - 1, o).getDay()]}요일`;
+}
+async function Ke() {
+  const e = document.getElementById("ps-date"), t = document.getElementById("ps-warn");
+  if (t.textContent = "", !e.value) return;
+  const n = Fe(e.value), { y: o, md: a } = he(n);
+  if (!p.includes(+o)) {
+    t.textContent = `${p[0]}~${p[p.length - 1]}년 사이 날짜만 넣을 수 있어요`;
+    return;
+  }
+  let s = !!(O[o] || {})[a];
+  if (!s)
+    try {
+      s = (await He(h(g, `photo_thumbs/${o}/${a}`))).exists();
+    } catch {
+    }
+  e.value && Fe(e.value) === n && s && (t.textContent = "이 날에 있던 사진은 새 사진으로 바뀌어요");
+}
+window.quickPhoto = function() {
+  document.getElementById("quick-photo-input").click();
+};
+document.getElementById("quick-photo-input").onchange = async (e) => {
+  const t = e.target.files[0];
+  if (e.target.value = "", !!t)
+    try {
+      const [n, o] = await Promise.all([Bt(t), pn(t)]);
+      be = n;
+      const a = /* @__PURE__ */ new Date();
+      let s = a.getFullYear(), l = a.getMonth() + 1, i = a.getDate(), u = "오늘 날짜로 골랐어요. 다른 날이면 바꿔 주세요.";
+      if (o && p.includes(o.y)) {
+        ({ y: s, m: l, d: i } = o);
+        const d = Mt(`${s}-${l}-${i}`);
+        u = o.from === "exif" ? `사진을 찍은 날인 ${d}로 골랐어요. 다르면 날짜를 바꿔 주세요.` : `사진 파일에 적힌 ${d}로 골랐어요. 찍은 날과 다를 수 있으니 확인해 주세요.`;
+      }
+      const c = document.getElementById("ps-date");
+      c.min = `${p[0]}-01-01`, c.max = `${p[p.length - 1]}-12-31`, c.value = Tn(s, l, i), document.getElementById("ps-note").textContent = u, document.getElementById("ps-img").src = se(n, 720, 0.7), document.getElementById("photo-sheet").classList.add("open"), Ke();
+    } catch (n) {
+      w("⚠️ " + (n.message || "사진을 읽을 수 없어요"), 4e3);
+    }
+};
+document.getElementById("ps-date").addEventListener("change", Ke);
+window.closePhotoSheet = function() {
+  document.getElementById("photo-sheet").classList.remove("open"), document.getElementById("ps-img").src = "", be = null;
+};
+document.getElementById("ps-save").onclick = async () => {
+  const e = document.getElementById("ps-date").value;
+  if (!e || !be) return;
+  const t = Fe(e);
+  if (!p.includes(+t.slice(0, 4))) {
+    Ke();
+    return;
+  }
+  const n = be;
+  closePhotoSheet(), w("사진 저장 중...", 15e3);
+  try {
+    await Tt(t, n), w(`${Mt(t)}에 사진을 넣었어요 ✓`, 3e3);
+  } catch (o) {
+    console.warn(o), w("⚠️ 사진 저장 실패: " + (o.message || "알 수 없는 오류"), 5e3);
+  }
+};
+window.openPhoto = function(e) {
+  const { y: t, md: n } = he(e), o = (O[t] || {})[n];
+  if (!o) return;
+  ue = e, ae = null;
+  const [a, s] = n.split("-");
+  document.getElementById("pv-date").textContent = `${t}년 ${a}월 ${s}일`, document.getElementById("pv-img").src = o, document.getElementById("photo-viewer").classList.add("open"), He(h(g, `photos/${t}/${n}`)).then((l) => {
+    ue === e && l.exists() && (ae = l.val(), document.getElementById("pv-img").src = ae);
+  }).catch((l) => console.warn(l));
+};
+window.closePhotoViewer = function() {
+  document.getElementById("photo-viewer").classList.remove("open"), document.getElementById("pv-img").src = "", ue = null, ae = null;
+};
+window.replacePhoto = function() {
+  const e = ue;
+  e && (closePhotoViewer(), pickPhoto(e));
+};
+window.deletePhoto = async function() {
+  const e = ue;
+  if (!e || !confirm("이 사진을 삭제할까요?")) return;
+  const { y: t, md: n } = he(e), o = (O[t] || {})[n];
+  let a = ae;
+  if (!a)
+    try {
+      const s = await He(h(g, `photos/${t}/${n}`));
+      a = s.exists() ? s.val() : o;
+    } catch {
+      a = o;
+    }
+  closePhotoViewer(), Ye(e, null), E(h(g, `photo_thumbs/${t}/${n}`), null), E(h(g, `photos/${t}/${n}`), null), Et("사진 삭제됨", () => {
+    Ye(e, o), E(h(g, `photo_thumbs/${t}/${n}`), o), E(h(g, `photos/${t}/${n}`), a);
+  });
+};
+function Mn() {
+  const e = () => I.diary && I.reading && I.calendar && I.deletedCal, t = () => {
+    if (!Me) {
+      if (!e()) return;
+      _n(), Me = !0;
+    }
+    P(!1, _), !ot && I.diary && I.reading && I.calendar && I.deletedCal && (ot = !0, setTimeout(() => {
+      const a = new URLSearchParams(location.search).has("write");
+      window.innerWidth > 768 || a ? goToToday() : window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }, 150));
+  };
+  let n = null;
+  const o = () => {
+    n || (n = setTimeout(() => {
+      n = null, t();
+    }, 80));
+  };
+  In(), $n(), V(h(g, "diary_data"), (a) => {
+    K = a.exists() ? a.val() : {}, I.diary = !0, o();
+  }, (a) => {
+    G(a), I.diary = !0, o();
+  }), V(h(g, "reading_data"), (a) => {
+    R = a.exists() ? a.val() : {}, I.reading = !0, o();
+  }, (a) => {
+    G(a), I.reading = !0, o();
+  }), V(h(g, "calendar_data"), (a) => {
+    N = a.exists() ? a.val() : {}, I.calendar = !0, o();
+  }, (a) => {
+    G(a), I.calendar = !0, o();
+  }), V(h(g, "deleted_calendar_data"), (a) => {
+    D = a.exists() ? a.val() : {}, I.deletedCal = !0, o();
+  }, (a) => {
+    G(a), I.deletedCal = !0, o();
+  }), setTimeout(() => {
+    Me || (Object.keys(I).forEach((a) => {
+      I[a] = !0;
+    }), o());
+  }, 4e3);
+}
+document.getElementById("btn-reading-mode").onclick = () => {
+  B = !B;
+  const e = document.getElementById("btn-reading-mode"), t = document.getElementById("table-wrap");
+  B ? (e.textContent = "📖 전체 일기 보기", e.classList.replace("teal", "gray"), t.classList.add("reading-mode-active")) : (e.textContent = "📚 독서 기록 모아보기", e.classList.replace("gray", "teal"), t.classList.remove("reading-mode-active")), P(!1, "diary");
+};
+window.revealReading = function(e, t) {
+  if (B) return;
+  const n = e.querySelector(".reading-part"), o = e.querySelector(".reading-add");
+  n && n.style.display === "none" && (n.style.display = "block", o && (o.style.display = "none"), M && closeEditor(), openSection(n, "reading", t, null));
+};
+const Xe = /* @__PURE__ */ new Map(), je = /* @__PURE__ */ new Map();
+function kn(e) {
+  return e === 2 ? 29 : [4, 6, 9, 11].includes(e) ? 30 : 31;
+}
+function Cn(e, t, n) {
+  const o = /* @__PURE__ */ new Date(), a = `${o.getFullYear()}-${o.getMonth() + 1}-${o.getDate()}`, s = Y.has(e) ? "" : " collapsed-row";
+  let l = "";
+  for (let i = t; i <= n; i++) {
+    const u = new Date(o.getFullYear(), e - 1, i).getDay();
+    l += `<tr class="day-row month-${e}${s}"><td class="date-cell${u === 0 ? " sun" : u === 6 ? " sat" : ""}" onclick="toggleRowExpand(this.parentElement, event)"><span class="date-label">${e}/${i}</span></td>`, p.forEach((d) => {
+      const r = `${d}-${e}-${i}`;
+      l += `<td class="entry-cell year-col${S.includes(d) ? " collapsed-year" : ""}${r === a ? " is-today" : ""}" data-year="${d}" data-key="${r}" onclick="if(this.classList.contains('collapsed-year')) toggleYear(${d});"></td>`;
+    }), l += "</tr>";
+  }
+  return l;
+}
+function kt(e, t) {
+  const n = kn(e);
+  let o = Xe.get(e);
+  if (o && o.size >= n) return [];
+  const a = document.querySelector(`.month-divider[data-month="${e}"]`);
+  if (!a) return [];
+  o || (o = /* @__PURE__ */ new Set(), Xe.set(e, o));
+  const s = [];
+  if (t)
+    t.forEach((i) => {
+      i >= 1 && i <= n && !o.has(i) && s.push(i);
+    }), s.sort((i, u) => i - u);
+  else for (let i = 1; i <= n; i++) o.has(i) || s.push(i);
+  const l = [];
+  for (let i = 0; i < s.length; ) {
+    let u = i;
+    for (; u + 1 < s.length && s[u + 1] === s[u] + 1; ) u++;
+    const c = s[i], d = s[u];
+    let r = c - 1;
+    for (; r >= 1 && !o.has(r); ) r--;
+    const f = r >= 1 ? je.get(e * 100 + r) : a;
+    f.insertAdjacentHTML("afterend", Cn(e, c, d));
+    let m = f.nextElementSibling;
+    for (let y = c; y <= d; y++, m = m.nextElementSibling)
+      je.set(e * 100 + y, m), o.add(y), l.push(m);
+    i = u + 1;
+  }
+  return l;
+}
+function Ct(e, t = !0) {
+  if (!e.length) return;
+  const n = Be();
+  e.forEach((o) => {
+    for (let a = 1; a < o.children.length; a++) {
+      const s = o.children[a];
+      if (s.classList.contains("collapsed-year")) continue;
+      s.innerHTML = Pt(s.dataset.key, n), t && ge(s, Le, fe, n);
+      const l = O[s.dataset.year];
+      l && l[s.dataset.key.slice(5)] && ze(s, l);
+    }
+  });
+}
+function Dt(e) {
+  Ct(kt(e, null));
+}
+function Dn(e, t) {
+  const n = /* @__PURE__ */ new Map();
+  if (!B && (t !== "diary" || e === ""))
+    return Y.forEach((c) => n.set(c, null)), n;
+  const a = t === "diary" && e !== "", s = (c) => {
+    const d = c.split("-");
+    return d[1] * 100 + +d[2];
+  }, l = (c) => p.includes(parseInt(c)), i = /* @__PURE__ */ new Set();
+  for (const c in R) {
+    const d = R[c];
+    d && d.trim() !== "" && l(c) && i.add(s(c));
+  }
+  let u;
+  return B && !a ? u = i : (u = /* @__PURE__ */ new Set(), [K, R, N].forEach((c) => {
+    for (const d in c) {
+      const r = c[d];
+      r && l(d) && String(r).toLowerCase().includes(e) && u.add(s(d));
+    }
+  }), B && (u = new Set([...u].filter((c) => i.has(c))))), u.forEach((c) => {
+    const d = Math.floor(c / 100);
+    let r = n.get(d);
+    r || n.set(d, r = /* @__PURE__ */ new Set()), r.add(c % 100);
+  }), n;
+}
+function _n() {
+  const e = document.getElementById("table-head"), t = document.getElementById("table-body");
+  Xe.clear(), je.clear();
+  let n = '<tr><th style="left:0;z-index:60;">날짜</th>';
+  p.forEach((a) => {
+    n += `<th class="year-col" data-year="${a}" onclick="toggleYear(${a})" title="클릭하여 연도 접기/펼치기"><div class="year-title-text">${a}년</div></th>`;
+  }), n += "</tr>", e.innerHTML = n;
+  let o = "";
+  yt.forEach((a) => {
+    o += `<tr class="month-divider" data-month="${a}"><td colspan="${p.length + 1}">${a}월</td></tr>`;
+  }), t.innerHTML = o, t.querySelectorAll(".month-divider").forEach((a) => {
+    a.onclick = () => Ot(parseInt(a.dataset.month));
+  }), z();
+}
+window.toggleYear = function(e) {
+  H = null, S.includes(e) ? S = S.filter((t) => t !== e) : S.push(e), z();
+};
+document.getElementById("btn-toggle-years").onclick = () => {
+  if (H = null, S.length === 0) {
+    const e = (/* @__PURE__ */ new Date()).getFullYear();
+    S = p.filter((t) => t < e - 4 || t > e);
+  } else S = [];
+  z();
+};
+function z() {
+  document.querySelectorAll(".year-col").forEach((t) => {
+    const n = parseInt(t.dataset.year);
+    S.includes(n) ? t.classList.add("collapsed-year") : t.classList.remove("collapsed-year");
+  });
+  const e = document.getElementById("btn-toggle-years");
+  e && (e.textContent = S.length === 0 ? "📅 기본 5년만 보기" : "📅 전체 연도 펼치기"), _t(), p.forEach((t) => {
+    S.includes(t) || Rn(t);
+  });
+}
+function Pn() {
+  return p.filter((e) => !S.includes(e));
+}
+function _t() {
+  const e = Pn(), t = e.length === 1 ? e[0] : null, n = t !== null ? t : ie, o = document.getElementById("yb-prev"), a = document.getElementById("yb-next"), s = document.getElementById("yb-cur");
+  if (!o) return;
+  const l = p.indexOf(n) - 1, i = p.indexOf(n) + 1;
+  o.disabled = l < 0, a.disabled = i >= p.length, o.textContent = l >= 0 ? `‹ ${p[l]}` : "", a.textContent = i < p.length ? `${p[i]} ›` : "", s.textContent = t !== null ? `${t}년` : "여러 해 · 올해로", o.dataset.y = p[l] || "", a.dataset.y = p[i] || "";
+}
+function Ve(e) {
+  if (!e) return;
+  H = null, S = p.filter((n) => n !== e), z();
+  const t = document.getElementById("table-wrap");
+  t && (t.scrollLeft = 0);
+}
+document.getElementById("yb-prev").onclick = (e) => Ve(parseInt(e.currentTarget.dataset.y));
+document.getElementById("yb-next").onclick = (e) => Ve(parseInt(e.currentTarget.dataset.y));
+document.getElementById("yb-cur").onclick = () => Ve(ie);
+_t();
+window.toggleRowExpand = function(e, t) {
+  t.stopPropagation();
+  const n = e.classList.contains("expanded-row");
+  document.querySelectorAll(".day-row.expanded-row").forEach((o) => o.classList.remove("expanded-row")), n ? e.classList.remove("expanded-row") : e.classList.add("expanded-row");
+};
+function On(e, t, n) {
+  if (!e || !t) return -1;
+  let o = e.clientX, a = e.clientY;
+  o === void 0 && e.touches && e.touches.length > 0 && (o = e.touches[0].clientX, a = e.touches[0].clientY);
+  try {
+    let s;
+    if (document.caretPositionFromPoint) {
+      let l = document.caretPositionFromPoint(o, a);
+      l && (s = document.createRange(), s.setStart(l.offsetNode, l.offset));
+    } else document.caretRangeFromPoint && (s = document.caretRangeFromPoint(o, a));
+    if (s) {
+      let l = s.cloneRange();
+      return l.selectNodeContents(t), l.setEnd(s.startContainer, s.startOffset), l.toString().length;
+    }
+  } catch {
+  }
+  try {
+    if (n) {
+      let s = t.getBoundingClientRect(), l = a - s.top, i = parseInt(window.getComputedStyle(t).lineHeight) || 22, u = Math.max(0, Math.floor(l / i)), c = n.split(`
+`);
+      if (u >= c.length) return n.length;
+      let d = 0;
+      for (let y = 0; y < u; y++) d += c[y].length + 1;
+      let r = o - s.left - 12, f = parseInt(window.getComputedStyle(t).fontSize) * 0.7, m = Math.max(0, Math.floor(r / f));
+      return d += Math.min(m, c[u].length), d;
+    }
+  } catch {
+  }
+  return -1;
+}
+window.openSection = function(e, t, n, o) {
+  if (o && o.stopPropagation(), e.closest("td").classList.contains("collapsed-year")) {
+    toggleYear(parseInt(e.closest("td").dataset.year));
+    return;
+  }
+  if (M && M.key === n && M.type === t) return;
+  M && closeEditor(), e.closest("td").classList.add("editing");
+  const a = e.querySelector(".cell-text"), s = t === "reading" ? R[n] || "" : K[n] || "", l = On(o, a, s);
+  a && (a.style.display = "none");
+  const i = document.createElement("textarea");
+  i.className = "cell-textarea", i.value = s, i.setAttribute("spellcheck", "false"), i.onclick = (c) => c.stopPropagation(), i.placeholder = t === "reading" ? "📚 읽은 도서 감상평 기록..." : "오늘의 일기 기록 중...", t === "reading" && (i.style.backgroundColor = "#fdfdfd"), e.appendChild(i), i.focus();
+  const u = () => {
+    i.style.height = "auto", i.style.height = i.scrollHeight + "px";
+  };
+  i.oninput = () => {
+    u(), clearTimeout(Ie), Ie = setTimeout($e, 1500);
+  }, u(), M = { sectionEl: e, ta: i, span: a, type: t, key: n }, i.onblur = () => closeEditor(), l >= 0 && setTimeout(() => {
+    i.setSelectionRange(l, l);
+  }, 10);
+};
+let Ie = null;
+function $e() {
+  if (clearTimeout(Ie), Ie = null, !M) return null;
+  const { ta: e, type: t, key: n } = M, o = e.value.trim(), a = t === "diary" ? K : R;
+  return o === (a[n] || "") ? null : (a[n] = o, M.lastSave = E(h(g, (t === "diary" ? "diary_data/" : "reading_data/") + n), o).then(() => !0, () => !1));
+}
+window.addEventListener("pagehide", () => $e());
+document.addEventListener("visibilitychange", () => {
+  document.visibilityState === "hidden" && $e();
+});
+window.closeEditor = function() {
+  if (!M) return;
+  const { sectionEl: e, ta: t, span: n, type: o } = M, a = $e() || M.lastSave;
+  a && a.then((s) => {
+    s && w(o === "diary" ? "일기 저장 ✓" : "독서 저장 ✓");
+  });
+  {
+    const s = e.closest("td");
+    setTimeout(() => s.classList.remove("editing"), 600);
+  }
+  n && (n.style.display = "block"), t.remove(), M = null, !document.getElementById("search-input").value.trim() && !B ? ge(e.closest("td"), "", fe, Be()) : P(!1, _);
+};
+let _ = "memo", me = null;
+document.getElementById("btn-search-memo").onclick = () => {
+  clearTimeout(me), _ = "memo", P(!0, "memo");
+};
+document.getElementById("btn-search-diary").onclick = () => {
+  clearTimeout(me), _ = "diary", P(!0, "diary");
+};
+document.getElementById("search-input").oninput = () => {
+  clearTimeout(me), me = setTimeout(() => P(!1, _), 200);
+};
+document.getElementById("search-input").onkeydown = (e) => {
+  e.key === "Enter" && (clearTimeout(me), P(!0, _));
+};
+function Pt(e, t) {
+  const n = e === t, o = R[e] && R[e].trim() !== "";
+  return `<div class="entry-container">
+            <button class="photo-add" title="대표 사진" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); pickPhoto('${e}')">📷</button>
+            <div class="calendar-part" id="cal-box-${e}"></div>
+            <div class="photo-part" onclick="event.stopPropagation(); openPhoto('${e}')"></div>
+            <div class="diary-part" onclick="openSection(this, 'diary', '${e}', event)">
+              <span class="cell-text"></span>
+            </div>
+            <div class="reading-add" onclick="event.stopPropagation(); revealReading(this.closest('td'), '${e}')">＋📚 독서 기록</div>
+            <div class="reading-part" onclick="openSection(this, 'reading', '${e}', event)" style="${n || o ? "" : "display:none;"}">
+              <span class="cell-text"></span>
+            </div>
+          </div>`;
+}
+function Be() {
+  const e = /* @__PURE__ */ new Date();
+  return `${e.getFullYear()}-${e.getMonth() + 1}-${e.getDate()}`;
+}
+let Le = "", fe = "memo";
+function ge(e, t, n, o) {
+  const a = e.dataset.key, s = K[a] || "", l = R[a] || "", i = N[a] || "", u = l.trim() !== "", c = t !== "" && n === "diary", d = c && (s.toLowerCase().includes(t) || l.toLowerCase().includes(t) || i.toLowerCase().includes(t));
+  if (!e.firstElementChild) return { match: d, reading: u };
+  if (e.classList.contains("collapsed-year"))
+    return e._stale = !0, { match: d, reading: u };
+  e._stale = !1;
+  const r = e.querySelector(".diary-part .cell-text"), f = e.querySelector(".reading-part .cell-text"), m = e.querySelector(".calendar-part"), y = e.querySelector(".reading-part"), v = e.querySelector(".reading-add");
+  if (y && !B) {
+    const x = a === o || u;
+    y.style.display = x ? "" : "none", v && (v.style.display = x ? "none" : "block");
+  }
+  if (i.trim() !== "") {
+    m.style.display = "block";
+    let x = "";
+    i.split(`
+`).filter((b) => b.trim() !== "").forEach((b) => {
+      const j = c && b.toLowerCase().includes(t) ? Se(b, t) : F(b), q = encodeURIComponent(b).replace(/'/g, "%27");
+      x += `<div class="cal-event-line"><span class="cal-event-text">${j}</span> <span class="cal-del-btn" onclick="deleteCalendarLine(event, '${a}', '${q}')">❌</span></div>`;
+    }), m.innerHTML = x;
+  } else
+    m.style.display = "none", m.innerHTML = "";
+  return r && (r.innerHTML = c && s.toLowerCase().includes(t) ? Se(s, t) : F(s)), f && (f.innerHTML = u || l ? c && l.toLowerCase().includes(t) ? "📚 " + Se(l, t) : "📚 " + F(l) : ""), { match: d, reading: u };
+}
+function Rn(e) {
+  const t = Be();
+  let n = !1;
+  document.querySelectorAll(`td.entry-cell[data-year="${e}"]`).forEach((o) => {
+    o.firstElementChild ? o._stale && ge(o, Le, fe, t) : (o.innerHTML = Pt(o.dataset.key, t), n = !0, ge(o, Le, fe, t));
+  }), n && typeof ct == "function" && ct(e);
+}
+function Te(e, t) {
+  [1, 2].forEach((n) => {
+    const o = document.getElementById(`memo-disp-${n}`), a = document.getElementById(`memo-container-${n}`), s = T[n] || "";
+    t === "memo" && e && s.toLowerCase().includes(e) ? (o.innerHTML = Se(s, e), a.classList.add("memo-match")) : (o.innerHTML = F(s), a.classList.remove("memo-match"));
+  });
+}
+function P(e = !1, t = "memo") {
+  const n = document.getElementById("search-input").value.trim().toLowerCase();
+  if (e && n !== "" && n === tt) {
+    rt();
+    return;
+  }
+  tt = n, Q = 0, Le = n, fe = t, Te(n, t);
+  const o = [];
+  Dn(n, t).forEach((r, f) => kt(f, r).forEach((m) => o.push(m))), Ct(o, !1);
+  const a = document.querySelectorAll(".day-row"), s = document.querySelectorAll(".month-divider"), l = /* @__PURE__ */ new Set();
+  let i = /* @__PURE__ */ new Set();
+  const u = /* @__PURE__ */ new Date(), c = `${u.getFullYear()}-${u.getMonth() + 1}-${u.getDate()}`;
+  a.forEach((r) => {
+    let f = !1, m = !1;
+    for (let y = 1; y < r.children.length; y++) {
+      const v = r.children[y], x = ge(v, n, t, c);
+      x.reading && (m = !0), x.match && (f = !0, i.add(parseInt(v.dataset.year)));
+    }
+    if (t === "memo")
+      r.style.display = "", B ? m ? r.classList.remove("collapsed-row") : r.style.display = "none" : nt(r), r.style.display !== "none" && l.add(r.className.match(/month-(\d+)/)[1]);
+    else {
+      let y = n !== "";
+      (B ? y ? f && m : m : y ? f : !0) ? (r.style.display = "", (y || B) && r.classList.remove("collapsed-row"), l.add(r.className.match(/month-(\d+)/)[1])) : r.style.display = "none";
+    }
+  });
+  const d = !B && (t !== "diary" || n === "");
+  s.forEach((r) => {
+    r.style.display = d || l.has(r.getAttribute("data-month")) ? "" : "none";
+  }), t === "diary" && (i.size > 0 && (H === null && (H = [...S]), i.forEach((r) => {
+    S.includes(r) && (S = S.filter((f) => f !== r));
+  }), z()), !n && H !== null && (S = H, H = null, z()), !n && !B && (s.forEach((r) => r.style.display = ""), a.forEach((r) => {
+    r.style.display = "", nt(r);
+  }))), n && setTimeout(rt, 100);
+}
+function rt() {
+  const e = document.querySelectorAll("mark");
+  if (e.length === 0) return;
+  e.forEach((o) => o.classList.remove("active-mark")), Q = Q % e.length;
+  const t = e[Q];
+  t.classList.add("active-mark");
+  const n = t.closest(".memo-disp");
+  if (n) {
+    {
+      const s = n.id === "memo-disp-2" ? 2 : 1;
+      L[s].open >= 0 && closeSecretOverlay(s);
+    }
+    window.innerWidth <= 768 && setMobileMemo(n.id === "memo-disp-2" ? 2 : 1);
+    const o = n.nextElementSibling;
+    let a = 0;
+    window.innerWidth <= 768 ? a = Math.max(0, t.offsetTop - n.clientHeight + 80) : a = Math.max(0, t.offsetTop - 40), o && o.scrollTo({ top: a, behavior: "smooth" }), n.scrollTo({ top: a, behavior: "smooth" });
+  } else
+    t.scrollIntoView({ behavior: "smooth", block: "center" });
+  Q++;
+}
+function An(e) {
+  return e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function Se(e, t) {
+  const n = new RegExp(An(t), "gi");
+  let o = "", a = 0, s;
+  for (; (s = n.exec(e)) !== null; )
+    o += F(e.slice(a, s.index)) + "<mark>" + F(s[0]) + "</mark>", a = s.index + s[0].length, s[0].length === 0 && n.lastIndex++;
+  return o + F(e.slice(a));
+}
+function F(e) {
+  return e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function Ot(e) {
+  document.getElementById("search-input").value.trim() || B || (Y.has(e) ? Y.delete(e) : Y.add(e), Y.has(e) && Dt(e), document.querySelectorAll(`.month-${e}`).forEach((t) => t.classList.toggle("collapsed-row", !Y.has(e))));
+}
+let dt = null;
+function w(e, t = 2200) {
+  const n = document.getElementById("toast");
+  n.textContent = e, n.classList.add("show"), clearTimeout(dt), dt = setTimeout(() => n.classList.remove("show"), t);
+}
+window.goToDate = function(e, t = !1) {
+  const n = document.getElementById("search-input");
+  n.value.trim() !== "" && (n.value = ""), B ? document.getElementById("btn-reading-mode").click() : P(!1, "diary");
+  const [o, a] = e.split("-").map(Number);
+  p.includes(o) && (window.innerWidth <= 768 ? (S = p.filter((s) => s !== o), z()) : S.includes(o) && toggleYear(o), setTimeout(() => {
+    Y.has(a) ? Dt(a) : Ot(a);
+    const s = document.querySelector(`td[data-key="${e}"]`);
+    if (s) {
+      if (t) {
+        const l = s.querySelector(".diary-part");
+        l && openSection(l, "diary", e, null);
+      } else
+        s.classList.remove("flash"), s.offsetWidth, s.classList.add("flash"), setTimeout(() => s.classList.remove("flash"), 2600);
+      if (s.scrollIntoView({ behavior: "smooth", block: "center" }), window.innerWidth <= 768) {
+        const l = document.getElementById("table-wrap");
+        l && l.scrollTo({ left: s.offsetLeft - 60, behavior: "smooth" });
+      }
+    }
+  }, 150));
+};
+window.goToToday = function() {
+  goToDate(Be(), !0);
+};
+function _e(e) {
+  const t = [["날짜", "요일", ...p.map((n) => n + "년")]];
+  return yt.forEach((n) => {
+    for (let o = 1; o <= 31; o++) {
+      if (n === 2 && o > 29 || [4, 6, 9, 11].includes(n) && o > 30) continue;
+      const a = [`${n}월 ${o}일`, wt[new Date(2024, n - 1, o).getDay()]];
+      p.forEach((s) => a.push(e[`${s}-${n}-${o}`] || "")), t.push(a);
+    }
+  }), XLSX.utils.aoa_to_sheet(t);
+}
+async function Ge() {
+  try {
+    await Ne();
+  } catch (o) {
+    throw w("⚠️ 엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요", 5e3), o;
+  }
+  const e = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(e, _e(K), "다이어리"), XLSX.utils.book_append_sheet(e, _e(R), "독서기록"), XLSX.utils.book_append_sheet(e, _e(N), "캘린더"), XLSX.utils.book_append_sheet(e, XLSX.utils.aoa_to_sheet([["메모 1", "메모 2"], [T[1], T[2]]]), "메모");
+  const t = /* @__PURE__ */ new Date(), n = `${t.getFullYear()}${String(t.getMonth() + 1).padStart(2, "0")}${String(t.getDate()).padStart(2, "0")}`;
+  XLSX.writeFile(e, `다이어리_${n}.xlsx`), w("엑셀 저장 완료 📥");
+}
+document.getElementById("btn-export").onclick = Ge;
+document.getElementById("btn-import-trigger").onclick = () => document.getElementById("excel-file-input").click();
+function Pe(e) {
+  const t = XLSX.utils.sheet_to_json(e, { header: 1, defval: "" }), n = {};
+  if (t.length < 2) return n;
+  const o = {};
+  return t[0].forEach((a, s) => {
+    const l = String(a).match(/(\d{4})/);
+    l && (o[parseInt(l[1])] = s);
+  }), t.slice(1).forEach((a) => {
+    const s = String(a[0] || "").replace(/\s+/g, "");
+    if (!s) return;
+    let l, i;
+    const u = s.match(/^(\d+)월(\d+)일$/), c = s.match(/^(\d+)\/(\d+)$/);
+    if (u)
+      l = parseInt(u[1]), i = parseInt(u[2]);
+    else if (c)
+      l = parseInt(c[1]), i = parseInt(c[2]);
+    else return;
+    p.forEach((d) => {
+      const r = o[d];
+      if (r === void 0) return;
+      const f = String(a[r] || "").trim();
+      f && (n[`${d}-${l}-${i}`] = f);
+    });
+  }), n;
+}
+function Yn(e) {
+  let t = "", n = "", o = e;
+  const a = `[📚 독서 기록]
+`, s = o.indexOf(a);
+  s !== -1 && (n = o.slice(s + a.length).trim(), o = o.slice(0, s).trim());
+  const l = o.match(/^\[🗓\uFE0F? 일정\]\n/);
+  if (l) {
+    const i = o.slice(l[0].length), u = i.indexOf(`
+
+`);
+    u === -1 ? (t = i.trim(), o = "") : (t = i.slice(0, u).trim(), o = i.slice(u + 2).trim());
+  }
+  return { cal: t, reading: n, diary: o };
+}
+document.getElementById("excel-file-input").onchange = (e) => {
+  const t = e.target.files[0];
+  if (!t) return;
+  e.target.value = "";
+  const n = new FileReader();
+  n.onload = async (o) => {
+    try {
+      await Ne();
+      const a = XLSX.read(o.target.result, { type: "array" }), s = (b) => a.SheetNames.find((j) => j.includes(b)), l = s("다이어리") || a.SheetNames[0], i = s("독서"), u = s("캘린더");
+      let c = Pe(a.Sheets[l]), d = {}, r = {};
+      if (i || u)
+        i && (d = Pe(a.Sheets[i])), u && (r = Pe(a.Sheets[u]));
+      else {
+        const b = c;
+        c = {};
+        for (const j in b) {
+          const q = Yn(b[j]);
+          q.diary && (c[j] = q.diary), q.reading && (d[j] = q.reading), q.cal && (r[j] = q.cal);
+        }
+      }
+      let f = !1, m = "", y = "";
+      const v = s("메모");
+      if (v) {
+        const b = XLSX.utils.sheet_to_json(a.Sheets[v], { header: 1, defval: "" });
+        b.length >= 2 && (f = !0, m = String(b[1][0] || ""), y = String(b[1][1] || ""));
+      }
+      if (Object.keys(c).length + Object.keys(d).length + Object.keys(r).length === 0) return alert("유효 데이터 없음");
+      te = { entries: c, reading: d, calendar: r, hasMemo: f, memo1: m, memo2: y }, document.getElementById("modal-file-name").textContent = `📄 ${t.name} (일기 ${Object.keys(c).length} / 독서 ${Object.keys(d).length} / 일정 ${Object.keys(r).length})`, document.getElementById("confirm-modal").classList.add("open");
+    } catch (a) {
+      alert("분석 오류: " + a.message);
+    }
+  }, n.readAsArrayBuffer(t);
+};
+document.getElementById("btn-import-cancel").onclick = () => {
+  te = null, document.getElementById("confirm-modal").classList.remove("open");
+};
+document.getElementById("btn-import-confirm").onclick = async () => {
+  if (!te) return;
+  document.getElementById("confirm-modal").classList.remove("open");
+  const e = te;
+  try {
+    await Ge(), await E(h(g, "diary_data"), e.entries), await E(h(g, "reading_data"), e.reading), await E(h(g, "calendar_data"), e.calendar), e.hasMemo && (await E(h(g, "memos"), { memo1: e.memo1, memo2: e.memo2 }), T[1] = e.memo1, T[2] = e.memo2, document.getElementById("memo-edit-1").value = e.memo1, document.getElementById("memo-edit-2").value = e.memo2), P(!1, _), te = null, alert("🎉 가져오기 성공! (덮어쓰기 전 데이터는 자동 백업 파일로 내려받았습니다)");
+  } catch (t) {
+    alert("오류: " + t.message);
+  }
+};
+function Rt() {
+  $ = 1, k = { 1: "", 2: "", 3: "" }, qe(), document.getElementById("pw-modal").classList.add("open");
+}
+function Je() {
+  document.getElementById("pw-modal").classList.remove("open");
+}
+document.getElementById("btn-open-pw").onclick = Rt;
+document.getElementById("btn-close-pw").onclick = Je;
+let $ = 1, k = { 1: "", 2: "", 3: "" }, Oe = "";
+function qe() {
+  [1, 2, 3].forEach((e) => document.getElementById(`pws-${e}`).classList.toggle("on", e === $)), document.querySelectorAll("#pw-modal .step").forEach((e, t) => e.classList.toggle("active", t + 1 === $)), document.querySelectorAll(".pw-error").forEach((e) => e.classList.remove("show")), Qe($, k[$].length);
+}
+function Qe(e, t) {
+  document.querySelectorAll(`#pw-dots-${e} .pw-pin-dot`).forEach((n, o) => n.classList.toggle("filled", o < t));
+}
+function ut(e, t) {
+  const n = document.getElementById(`pw-err-${e}`);
+  n.textContent = t, n.classList.add("show"), k[e] = "", Qe(e, 0), setTimeout(() => n.classList.remove("show"), 1200);
+}
+document.getElementById("pw-numpad").onclick = (e) => {
+  const t = e.target;
+  if (!t.classList.contains("pw-num-btn")) return;
+  const n = k[$];
+  t.classList.contains("del") ? k[$] = n.slice(0, -1) : n.length < 4 && (k[$] = n + t.dataset.n), Qe($, k[$].length), k[$].length === 4 && setTimeout(() => Fn(), 120);
+};
+function Fn() {
+  const e = localStorage.getItem(et) || "0000";
+  $ === 1 ? k[1] !== e ? ut(1, "현재 비밀번호가 틀렸습니다") : ($ = 2, k[2] = "", qe()) : $ === 2 ? (Oe = k[2], $ = 3, k[3] = "", qe()) : $ === 3 && (k[3] !== Oe ? ut(3, "비밀번호가 일치하지 않습니다") : (localStorage.setItem(et, Oe), Je(), w("비밀번호 변경 완료 🔑")));
+}
+let mt = !1;
+window.startFirebaseApp = function() {
+  const e = document.getElementById("login-overlay");
+  fn((t) => {
+    t ? (e.style.display = "none", mt || (mt = !0, Mn())) : e.style.display = "flex";
+  });
+};
+document.getElementById("btn-google-login").onclick = async () => {
+  try {
+    await gn();
+  } catch (e) {
+    const t = {
+      "auth/popup-blocked": "팝업이 막혔어요. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요",
+      "auth/popup-closed-by-user": "로그인 창이 닫혔어요. 다시 눌러 주세요",
+      "auth/unauthorized-domain": "이 주소는 아직 로그인이 허용되지 않았어요. Firebase 설정의 승인된 도메인에 이 주소를 추가해 주세요",
+      "auth/network-request-failed": "인터넷 연결을 확인한 뒤 다시 눌러 주세요"
+    }[e.code];
+    document.getElementById("login-msg").textContent = t || "로그인하지 못했어요. 다시 눌러 주세요 (" + (e.code || "알 수 없는 오류") + ")";
+  }
+};
+window.isUnlocked && window.startFirebaseApp();
+const Xn = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null
+}, Symbol.toStringTag, { value: "Module" }));
+await Promise.resolve().then(() => Xn);
+
+</script>
 </head>
 <body>
 
@@ -444,6 +1539,9 @@ td.entry-cell.has-photo .photo-add { display: none !important; }
           </div>
 
           <button class="hbtn blue mobile-only" id="btn-memo-switch" onclick="toggleMobileMemo()">📝 메모 2 보기</button>
+          <div class="quick-row mobile-only">
+            <button class="hbtn green" onclick="quickPhoto()">📷 사진 올리기</button>
+          </div>
 
           <div class="side-search-block">
             <input type="text" id="search-input" class="side-search-input" placeholder="검색어 입력... (엔터시 다음)">
@@ -536,1422 +1634,28 @@ td.entry-cell.has-photo .photo-add { display: none !important; }
 <div id="toast">저장되었습니다 ✓</div>
 <div id="undo-toast"><span id="undo-msg"></span><button id="undo-btn">되돌리기</button></div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getDatabase, ref, set as fbSet, get, child, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+<input type="file" id="quick-photo-input" accept="image/*" style="display:none">
+<div id="photo-sheet" class="sheet-overlay" onclick="if (event.target === this) closePhotoSheet()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ps-title">
+    <div class="sheet-head"><div class="sheet-title" id="ps-title">📷 어느 날에 넣을까요?</div><button class="hbtn gray sheet-x" onclick="closePhotoSheet()" aria-label="닫기">✕</button></div>
+    <img id="ps-img" alt="고른 사진 미리보기">
+    <label class="ps-label" for="ps-date">날짜</label>
+    <input type="date" id="ps-date">
+    <div class="ps-note" id="ps-note"></div>
+    <div class="ps-warn" id="ps-warn" role="alert"></div>
+    <div class="modal-btns"><button class="modal-btn cancel" onclick="closePhotoSheet()">취소</button><button class="modal-btn primary" id="ps-save">이 날에 넣기</button></div>
+  </div>
+</div>
+
+<div id="conflict-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-icon">🔀</div>
+    <div class="modal-title" id="conflict-title"></div>
+    <div class="modal-desc">다른 기기에서 먼저 바뀌어서 자동으로 합치지 못했어요.<br>아래 글을 복사해서 필요한 곳에 붙여 넣어 주세요.</div>
+    <textarea id="conflict-text" readonly></textarea>
+    <div class="modal-btns"><button class="modal-btn cancel" id="btn-conflict-close">닫기</button><button class="modal-btn primary" id="btn-conflict-copy">📋 복사</button></div>
+  </div>
+</div>
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAotiA_X_gMBGNnuSuiXezNK19Qxtgy6ro",
-  authDomain: "diary-f82d2.firebaseapp.com",
-  databaseURL: "https://diary-f82d2-default-rtdb.firebaseio.com",
-  projectId: "diary-f82d2",
-  storageBucket: "diary-f82d2.firebasestorage.app",
-  messagingSenderId: "84875232611",
-  appId: "1:84875232611:web:4bd20877788cb5fdd93f56",
-  measurementId: "G-2ZBMSPNBGG"
-};
-
-const fbApp = initializeApp(firebaseConfig);
-const db = getDatabase(fbApp);
-
-// 모든 저장을 감싸서, 실패하면 바로 알려줌
-let lastFailToast = 0;
-function set(r, v) {
-  return fbSet(r, v).catch((e) => {
-    console.warn(e);
-    if (Date.now() - lastFailToast > 4000) {
-      lastFailToast = Date.now();
-      showToast('⚠️ 저장 실패! 로그인·인터넷 연결을 확인하세요', 6000);
-    }
-    throw e;
-  });
-}
-// 저장 실패가 콘솔에 빨간 에러로 남지 않게 (이미 화면에 알림을 띄움)
-window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); });
-
-let permWarned = false;
-function dbReadError(err) {
-  console.warn(err);
-  if (!permWarned) {
-    permWarned = true;
-    showToast('⚠️ 데이터를 읽을 수 없어요. 허용된 구글 계정으로 로그인했는지 확인하세요', 7000);
-  }
-}
-const auth = getAuth(fbApp);
-
-const GOOGLE_CLIENT_ID = '641946222063-seeq6pj5vr09bv4qhh9ju5nf8rq3agea.apps.googleusercontent.com';
-const GOOGLE_API_KEY = 'AIzaSyBEu0o3ExTILQHYzS7RORowlEYpTA4uQac';
-
-const YEARS = [2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033];
-const MONTHS = [1,2,3,4,5,6,7,8,9,10,11,12];
-const DAYS = ['일','월','화','수','목','금','토'];
-const PW_KEY = 'diary_pw';
-
-let entries = {};
-let readingEntries = {};
-let calendarEntries = {};
-let deletedCalendarEvents = {};
-let memoData = { 1: '', 2: '' };
-let activeEditor = null;
-let pendingImportData = null;
-
-let lastSearchQuery = '';
-let currentMarkIdx = 0;
-let isReadingMode = false;
-
-// 펼쳐 둔 달 기억 (표를 다시 만들지 않으므로 접힘 상태가 유지됨)
-const openMonths = new Set([new Date().getMonth() + 1]);
-function applyMonthState(row) {
-  const m = parseInt(row.className.match(/month-(\d+)/)[1]);
-  row.classList.toggle('collapsed-row', !openMonths.has(m));
-}
-let tableBuilt = false;
-
-let collapsedYears = [];
-let photosEnabled = false;
-let yearsBeforeSearch = null;   // 검색으로 펼치기 전 연도 상태
-const currentYear = new Date().getFullYear();
-collapsedYears = YEARS.filter(y => y < currentYear - 4 || y > currentYear);
-if (window.innerWidth <= 768) collapsedYears = YEARS.filter(y => y !== currentYear);
-
-let dataLoaded = { diary: false, reading: false, calendar: false, deletedCal: false };
-let initialLoadDone = false;
-
-/* ══ 모바일: 메모 1 / 메모 2 전환 ══ */
-window.setMobileMemo = function(num) {
-  document.querySelector('.memo-row').classList.toggle('show-memo2', num === 2);
-  const btn = document.getElementById('btn-memo-switch');
-  if (btn) btn.textContent = num === 2 ? '📝 메모 1 보기' : '📝 메모 2 보기';
-};
-window.toggleMobileMemo = function() {
-  const isMemo2 = document.querySelector('.memo-row').classList.contains('show-memo2');
-  setMobileMemo(isMemo2 ? 1 : 2);
-};
-
-window.lockApp = function() {
-  localStorage.removeItem('diary_auto_login');
-  location.reload();
-};
-
-window.googleLogout = async function() {
-  try { await signOut(auth); } catch (e) {}
-  localStorage.removeItem('diary_auto_login');
-  location.reload();
-};
-
-window.toggleAppMenu = function(e) {
-  e.stopPropagation();
-  document.getElementById('app-manage-menu').classList.toggle('show');
-};
-window.addEventListener('click', (e) => {
-  const menu = document.getElementById('app-manage-menu');
-  if (menu && menu.classList.contains('show') && !e.target.closest('#app-manage-wrapper')) {
-    menu.classList.remove('show');
-  }
-});
-
-let memoFs = parseInt(localStorage.getItem('memo_fs')) || 14;
-let diaryFs = parseInt(localStorage.getItem('diary_fs')) || 14;
-
-function applyFontSizes() {
-  document.documentElement.style.setProperty('--memo-fs', memoFs + 'px');
-  document.documentElement.style.setProperty('--diary-fs', diaryFs + 'px');
-}
-applyFontSizes();
-
-window.changeFontSize = function(type, delta) {
-  if (type === 'memo') {
-    memoFs = Math.max(10, Math.min(32, memoFs + delta));
-    localStorage.setItem('memo_fs', memoFs);
-  } else {
-    diaryFs = Math.max(10, Math.min(32, diaryFs + delta));
-    localStorage.setItem('diary_fs', diaryFs);
-  }
-  applyFontSizes();
-};
-
-window.exportToExcel = exportToExcel;
-window.openPwModal = openPwModal;
-window.closePwModal = closePwModal;
-
-document.getElementById('btn-clean-calendar').onclick = async () => {
-  if (!confirm("일기장에 섞여버린 기존 캘린더 일정([🗓️...])들을 자동으로 모두 지우시겠습니까?\n\n(직접 쓰신 진짜 일기는 안전하게 100% 보존됩니다!)")) return;
-  showToast("일기장 대청소 중...");
-
-  let cleanedCount = 0;
-  let cleanedEntries = { ...entries };
-
-  for (let key in cleanedEntries) {
-    let text = cleanedEntries[key];
-    if (text && text.includes('[🗓️')) {
-      let lines = text.split('\n');
-      let newLines = lines.filter(line => !line.trim().includes('[🗓️'));
-      cleanedEntries[key] = newLines.join('\n').trim();
-      cleanedCount++;
-    }
-  }
-
-  try {
-    await set(ref(db, 'diary_data'), cleanedEntries);
-    await set(ref(db, 'calendar_data'), {});
-    await set(ref(db, 'deleted_calendar_data'), {});
-    alert(`✨ 청소 완료!\n총 ${cleanedCount}일 치의 일기에서 과거 캘린더 흔적을 싹 지웠습니다.\n\n이제 우측의 [📅 캘린더 연동] 버튼을 다시 눌러서 예쁜 박스형태로 캘린더를 새로 받아주세요!`);
-  } catch (err) {
-    alert("청소 중 오류 발생: " + err.message);
-  }
-};
-
-let undoTimer = null;
-function showUndoToast(msg, onUndo) {
-  const box = document.getElementById('undo-toast');
-  document.getElementById('undo-msg').textContent = msg;
-  box.classList.add('show');
-  document.getElementById('undo-btn').onclick = () => {
-    clearTimeout(undoTimer); box.classList.remove('show');
-    onUndo();
-  };
-  clearTimeout(undoTimer);
-  undoTimer = setTimeout(() => box.classList.remove('show'), 6000);
-}
-
-window.deleteCalendarLine = function(e, key, encodedLine) {
-  e.stopPropagation();
-  const lineText = decodeURIComponent(encodedLine);
-
-  // 되돌리기용으로 이전 상태 보관
-  const prevText = calendarEntries[key] || '';
-  const prevDeleted = deletedCalendarEvents[key] ? [...deletedCalendarEvents[key]] : null;
-
-  let newText = prevText.split('\n').filter(l => l !== lineText).join('\n').trim();
-  calendarEntries[key] = newText;
-  set(ref(db, 'calendar_data/' + key), newText);
-
-  if (!deletedCalendarEvents[key]) deletedCalendarEvents[key] = [];
-  if (!deletedCalendarEvents[key].includes(lineText)) {
-    deletedCalendarEvents[key].push(lineText);
-    set(ref(db, 'deleted_calendar_data/' + key), deletedCalendarEvents[key]);
-  }
-  executeSearch(false, lastSearchType);
-
-  showUndoToast('일정 삭제됨', () => {
-    calendarEntries[key] = prevText;
-    set(ref(db, 'calendar_data/' + key), prevText);
-    if (prevDeleted === null) { delete deletedCalendarEvents[key]; set(ref(db, 'deleted_calendar_data/' + key), null); }
-    else { deletedCalendarEvents[key] = prevDeleted; set(ref(db, 'deleted_calendar_data/' + key), prevDeleted); }
-    executeSearch(false, lastSearchType);
-    showToast('복구됨 ↩️');
-  });
-};
-
-/* ══ 구글 캘린더 ══ */
-let tokenClient; let gapiInited = false; let gisInited = false;
-const script1 = document.createElement('script'); script1.src = "https://apis.google.com/js/api.js";
-script1.onload = () => { gapi.load('client', async () => { try { await gapi.client.init({ apiKey: GOOGLE_API_KEY, discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest'], }); gapiInited = true; } catch(err) {} }); }; document.head.appendChild(script1);
-const script2 = document.createElement('script'); script2.src = "https://accounts.google.com/gsi/client";
-script2.onload = () => { tokenClient = google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: 'https://www.googleapis.com/auth/calendar.readonly', callback: '' }); gisInited = true; }; document.head.appendChild(script2);
-
-document.getElementById('btn-sync-calendar').onclick = () => {
-  if (!gapiInited || !gisInited) { alert("구글 라이브러리 통신 중입니다. 잠시 후 시도해주세요."); return; }
-  tokenClient.callback = async (resp) => { if (resp.error !== undefined) throw (resp); await fetchAndSaveCalendarEvents(); };
-  if (gapi.client.getToken() === null) tokenClient.requestAccessToken({prompt: 'consent'});
-  else tokenClient.requestAccessToken({prompt: ''});
-};
-
-function parseEvDate(s) {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
-  const d = new Date(s); return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
-
-async function fetchAndSaveCalendarEvents() {
-  showToast("캘린더 데이터 동기화 중...");
-  try {
-    const cy = new Date().getFullYear();
-    let events = [], pageToken;
-    do {
-      const response = await gapi.client.calendar.events.list({
-        'calendarId': 'primary', 'timeMin': (new Date(cy - 1, 0, 1)).toISOString(), 'timeMax': (new Date(cy + 2, 11, 31)).toISOString(),
-        'showDeleted': false, 'singleEvents': true, 'maxResults': 250, 'orderBy': 'startTime', 'pageToken': pageToken
-      });
-      events = events.concat(response.result.items || []);
-      pageToken = response.result.nextPageToken;
-    } while (pageToken && events.length < 10000);
-    if (!events || events.length === 0) return alert("동기화할 일정이 비어있습니다.");
-
-    let updatedCount = 0; const newCalEntries = { ...calendarEntries };
-    events.forEach(event => {
-      const startRaw = event.start.dateTime || event.start.date; if (!startRaw) return;
-      const endRaw = event.end && (event.end.dateTime || event.end.date);
-      const isAllDay = !!event.start.date;
-
-      const s = parseEvDate(startRaw);
-      let e = endRaw ? parseEvDate(endRaw) : s;
-      if (isAllDay) {
-        e = new Date(e.getFullYear(), e.getMonth(), e.getDate() - 1);       // 하루 종일 일정은 종료일 미포함
-      } else if (endRaw) {
-        const endDt = new Date(endRaw);
-        if (endDt.getHours() === 0 && endDt.getMinutes() === 0 && endDt > new Date(startRaw))
-          e = new Date(e.getFullYear(), e.getMonth(), e.getDate() - 1);     // 자정에 끝나는 일정
-      }
-      if (e < s) e = s;
-
-      const eventText = `[🗓️ ${event.summary || '(제목 없음)'}]`;
-      const cur = new Date(s);
-      for (let i = 0; cur <= e && i < 62; i++, cur.setDate(cur.getDate() + 1)) {
-        const y = cur.getFullYear();
-        if (!YEARS.includes(y)) continue;
-        const key = `${y}-${cur.getMonth() + 1}-${cur.getDate()}`;
-        if (deletedCalendarEvents[key] && deletedCalendarEvents[key].includes(eventText)) continue;
-        const currentText = newCalEntries[key] || '';
-        if (!currentText.split('\n').includes(eventText)) {
-          newCalEntries[key] = currentText ? currentText + '\n' + eventText : eventText;
-          updatedCount++;
-        }
-      }
-    });
-
-    if (updatedCount > 0) {
-      await set(ref(db, 'calendar_data'), newCalEntries);
-      alert(`🎉 구글 캘린더 연동 완료!\n총 ${updatedCount}건이 배치되었습니다.`);
-    } else { alert("새롭게 추가된 일정이 없습니다."); }
-  } catch (err) { alert("캘린더 통신 실패: " + err.message); }
-}
-
-/* ══ 메모 (디바운스 저장) ══ */
-const memoTimers = {};
-function saveMemo(num) {
-  clearTimeout(memoTimers[num]); memoTimers[num] = null;
-  set(ref(db, `memos/memo${num}`), memoData[num]);
-}
-function flushMemos() { [1, 2].forEach(n => { if (memoTimers[n]) saveMemo(n); }); }
-window.addEventListener('pagehide', flushMemos);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushMemos(); });
-
-// 메모 밖을 터치해 스크롤하면 메모 입력 포커스를 해제 (파란 커서/핸들이 따라 올라가는 현상 방지)
-document.addEventListener('touchmove', (e) => {
-  const a = document.activeElement;
-  if (a && a.classList && a.classList.contains('memo-edit') && !(e.target.closest && e.target.closest('.memo-container'))) a.blur();
-}, { passive: true });
-
-function initMemoEditors() {
-  [1, 2].forEach(num => {
-    const edit = document.getElementById(`memo-edit-${num}`);
-    const disp = document.getElementById(`memo-disp-${num}`);
-
-    edit.addEventListener('input', (e) => {
-      memoData[num] = e.target.value;
-      disp.innerHTML = escHtml(e.target.value);
-      clearTimeout(memoTimers[num]);
-      memoTimers[num] = setTimeout(() => saveMemo(num), 800);
-    });
-
-    edit.addEventListener('scroll', () => { disp.scrollTop = edit.scrollTop; });
-
-    edit.addEventListener('blur', () => {
-      if (memoTimers[num]) saveMemo(num);
-      renderMemoDisp(document.getElementById('search-input').value.trim().toLowerCase(), lastSearchType);
-    });
-  });
-}
-
-let memoInited = false;
-function setMemoReady(ok) {
-  [1, 2].forEach(n => {
-    const e = document.getElementById(`memo-edit-${n}`);
-    e.value = memoData[n];
-    e.readOnly = !ok;
-    e.placeholder = ok ? `메모 ${n}...` : '⚠️ 메모를 불러오지 못했습니다. 새로고침 해주세요';
-  });
-  if (ok && !memoInited) { initMemoEditors(); memoInited = true; }
-  renderMemoDisp(document.getElementById('search-input').value.trim().toLowerCase(), lastSearchType);
-}
-
-function loadMemos(retry = 0) {
-  if (retry === 0) [1, 2].forEach(n => { document.getElementById(`memo-edit-${n}`).readOnly = true; });
-  get(child(ref(db), 'memos')).then((snapshot) => {
-    if (snapshot.exists()) {
-      const data = snapshot.val();
-      memoData[1] = data.memo1 || '';
-      memoData[2] = data.memo2 || '';
-    }
-    setMemoReady(true);
-  }).catch(err => {
-    console.warn(err);
-    if (retry < 3) setTimeout(() => loadMemos(retry + 1), 2000 * (retry + 1));
-    else { setMemoReady(false); showToast('메모 불러오기 실패 ⚠️'); }
-  });
-}
-
-/* ══ 보관함 메뉴 (메모 1·2 각각, 바로 입력 + 자동 저장) ══ */
-const vaults = {
-  1: { menus: [], open: -1, timer: null, path: 'secrets/menus' },
-  2: { menus: [], open: -1, timer: null, path: 'secrets/menus2' }
-};
-let secretsReady = false;
-const $v = (n, name) => document.getElementById(`secret-${name}-${n}`);
-
-function escAttr(s) { return escHtml(String(s)).replace(/"/g, '&quot;'); }
-
-function renderSecretChips(n) {
-  const v = vaults[n];
-  $v(n, 'chips').innerHTML = v.menus.map((m, i) =>
-    `<button class="secret-chip${i === v.open ? ' open' : ''}" onclick="openSecretMenu(${n},${i})">${escHtml(m.t)}</button>`
-  ).join('') + `<button class="secret-chip add" onclick="addSecretMenu(${n})">＋</button>`;
-  const lab = document.getElementById(`memo-label-${n}`);
-  if (lab) lab.classList.toggle('on', v.open < 0);   // 메모가 보이는 중이면 라벨 강조
-}
-
-function renderSecretOverlay(n) {
-  const v = vaults[n], m = v.menus[v.open];
-  if (!m) return;
-  $v(n, 'title-input').value = m.t;
-  $v(n, 'text').value = m.x || '';
-}
-
-function saveSecrets(n) {
-  const v = vaults[n];
-  clearTimeout(v.timer); v.timer = null;
-  set(ref(db, v.path), v.menus);
-}
-function queueSaveSecrets(n) {
-  const v = vaults[n];
-  clearTimeout(v.timer);
-  v.timer = setTimeout(() => saveSecrets(n), 600);
-}
-
-function collectSecret(n) {
-  const v = vaults[n], m = v.menus[v.open]; if (!m) return;
-  m.x = $v(n, 'text').value;
-}
-
-window.openSecretMenu = function(n, i) {
-  const v = vaults[n];
-  if (v.open === i) { closeSecretOverlay(n); return; }
-  if (v.open >= 0) { collectSecret(n); if (v.timer) saveSecrets(n); }
-  v.open = i;
-  $v(n, 'overlay').style.display = 'flex';
-  renderSecretOverlay(n);
-  renderSecretChips(n);
-};
-
-// 닫기 = 메모 보기 (메모 라벨/✕/같은 메뉴 다시 누르기)
-window.closeSecretOverlay = function(n) {
-  const v = vaults[n];
-  if (v.open >= 0) { collectSecret(n); if (v.timer) saveSecrets(n); }
-  v.open = -1;
-  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  $v(n, 'overlay').style.display = 'none';
-  renderSecretChips(n);
-};
-
-window.addSecretMenu = function(n) {
-  if (!secretsReady) { showToast('아직 불러오는 중이에요'); return; }
-  const v = vaults[n];
-  const t = (prompt('새 메뉴 이름을 입력하세요 (예: 💳 카드, 와이파이)') || '').trim();
-  if (!t) return;
-  if (v.open >= 0) collectSecret(n);
-  v.menus.push({ t: t.slice(0, 20), x: '' });
-  saveSecrets(n);
-  v.open = -1;
-  openSecretMenu(n, v.menus.length - 1);
-  $v(n, 'text').focus();
-};
-
-window.deleteSecretMenu = function(n) {
-  const v = vaults[n], m = v.menus[v.open]; if (!m) return;
-  if (!confirm(`"${m.t}" 메뉴를 삭제할까요?\n(안에 적은 내용도 함께 사라집니다)`)) return;
-  v.menus.splice(v.open, 1);
-  saveSecrets(n);
-  v.open = -1;
-  $v(n, 'overlay').style.display = 'none';
-  renderSecretChips(n);
-};
-
-[1, 2].forEach(n => {
-  const ta = $v(n, 'text'), ti = $v(n, 'title-input');
-  // 입력하면 바로 저장
-  ta.addEventListener('input', () => { collectSecret(n); queueSaveSecrets(n); });
-  ta.addEventListener('blur', () => { collectSecret(n); if (vaults[n].timer) saveSecrets(n); });
-  // 메뉴 이름도 바로 저장
-  ti.addEventListener('input', (e) => {
-    const v = vaults[n], m = v.menus[v.open]; if (!m) return;
-    const t = e.target.value.trim(); if (!t) return;
-    m.t = t.slice(0, 20);
-    renderSecretChips(n);
-    queueSaveSecrets(n);
-  });
-  ti.addEventListener('blur', (e) => {
-    const v = vaults[n], m = v.menus[v.open]; if (!m) return;
-    e.target.value = m.t;
-    if (v.timer) saveSecrets(n);
-  });
-});
-
-function copyText(t) {
-  const fallback = () => new Promise((res, rej) => {
-    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
-    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-    ta.remove(); ok ? res() : rej(new Error('copy failed'));
-  });
-  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(fallback);
-  return fallback();
-}
-
-// 📋 버튼 → 선택한 부분이 있으면 그대로, 없으면 커서가 있는 줄의 번호 부분만 복사
-window.copySecretLine = function(n) {
-  const ta = $v(n, 'text'), v = ta.value;
-  let t = '';
-  if (ta.selectionStart !== ta.selectionEnd) {
-    t = v.slice(ta.selectionStart, ta.selectionEnd).trim();
-  } else {
-    const pos = ta.selectionStart;
-    const st = v.lastIndexOf('\n', pos - 1) + 1;
-    let en = v.indexOf('\n', pos); if (en === -1) en = v.length;
-    const line = v.slice(st, en).trim();
-    const m = line.match(/\d[\d\- ]{5,}\d/);
-    t = m ? m[0].trim() : line;
-  }
-  if (!t) { showToast('복사할 줄을 눌러 커서를 두세요'); return; }
-  copyText(t).then(() => showToast('복사됨 📋')).catch(() => showToast('복사 실패'));
-};
-
-// 앱을 벗어나면 저장하고 자동으로 메모 화면으로
-window.addEventListener('pagehide', () => {
-  [1, 2].forEach(n => { if (vaults[n].open >= 0) collectSecret(n); if (vaults[n].timer) saveSecrets(n); });
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') [1, 2].forEach(n => closeSecretOverlay(n));
-});
-
-function normMenus(v) {
-  return (Array.isArray(v) ? v : Object.values(v || {})).filter(m => m && m.t).map(m => ({ t: String(m.t), x: m.x || '' }));
-}
-
-function loadSecrets(retry = 0) {
-  get(child(ref(db), 'secrets')).then(async (snapshot) => {
-    const d = snapshot.exists() ? snapshot.val() : {};
-    if (d.v2) {
-      vaults[1].menus = normMenus(d.menus);
-    } else {
-      // 이전 버전(카드/계좌번호 고정)의 내용을 새 구조로 옮김
-      vaults[1].menus = [{ t: '💳 카드', x: d.card || '' }, { t: '🏦 계좌번호', x: d.account || '' }];
-      await set(ref(db, 'secrets/menus'), vaults[1].menus);
-      await set(ref(db, 'secrets/v2'), true);
-      if (d.card !== undefined) await set(ref(db, 'secrets/card'), null);
-      if (d.account !== undefined) await set(ref(db, 'secrets/account'), null);
-    }
-    vaults[2].menus = normMenus(d.menus2);
-    secretsReady = true;
-    renderSecretChips(1); renderSecretChips(2);
-  }).catch(err => {
-    console.warn(err);
-    if (retry < 3) setTimeout(() => loadSecrets(retry + 1), 2000 * (retry + 1));
-    else showToast('보관함 불러오기 실패 ⚠️');
-  });
-}
-
-/* ══ 하루 대표 사진 (줄여서 저장, 보이는 해만 불러오기) ══ */
-const photoThumbs = {};      // { '2026': { '11-9': dataURL } }
-const photoListening = {};
-let photoTargetKey = null;
-let viewerKey = null;
-let viewerFull = null;
-
-function pkParts(key) { return { y: key.slice(0, 4), md: key.slice(5) }; }
-
-function renderPhotoCell(td, data) {
-  const part = td.querySelector('.photo-part'); if (!part) return;
-  const t = data[td.dataset.key.slice(5)];
-  if (t) {
-    if (part._src !== t) {
-      const im = new Image(); im.decoding = 'async'; im.alt = '대표 사진'; im.src = t;
-      part.innerHTML = ''; part.appendChild(im); part._src = t;
-    }
-    part.style.display = 'block'; td.classList.add('has-photo');
-  } else {
-    part.innerHTML = ''; part._src = null; part.style.display = 'none'; td.classList.remove('has-photo');
-  }
-}
-function renderYearPhotos(y) {
-  const data = photoThumbs[y] || {};
-  document.querySelectorAll(`td.entry-cell[data-year="${y}"]`).forEach(td => renderPhotoCell(td, data));
-}
-
-function ensurePhotoListener(y) {
-  if (photoListening[y]) return;
-  photoListening[y] = true;
-  onValue(ref(db, 'photo_thumbs/' + y), (snap) => {
-    photoThumbs[y] = snap.exists() ? snap.val() : {};
-    renderYearPhotos(y);
-  }, (err) => { photoListening[y] = false; dbReadError(err); });
-}
-
-function setLocalThumb(key, thumb) {
-  const { y, md } = pkParts(key);
-  if (!photoThumbs[y]) photoThumbs[y] = {};
-  if (thumb) photoThumbs[y][md] = thumb; else delete photoThumbs[y][md];
-  renderYearPhotos(y);
-}
-
-function loadImg(file) {
-  return new Promise((res, rej) => {
-    const url = URL.createObjectURL(file); const img = new Image();
-    img.onload = () => { URL.revokeObjectURL(url); res(img); };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('사진을 읽을 수 없어요')); };
-    img.src = url;
-  });
-}
-function shrink(img, maxSide, q) {
-  const r = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-  const w = Math.max(1, Math.round(img.naturalWidth * r)), h = Math.max(1, Math.round(img.naturalHeight * r));
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
-  return c.toDataURL('image/jpeg', q);
-}
-// 큰 사진: 1100px, 약 200KB 이하가 되도록 화질을 단계적으로 낮춤
-function makeFull(img) {
-  let side = 1100, q = 0.72, out = shrink(img, side, q);
-  while (out.length > 270000 && q > 0.46) { q -= 0.08; out = shrink(img, side, q); }
-  if (out.length > 270000) { side = 900; out = shrink(img, side, 0.55); }
-  return out;
-}
-
-window.pickPhoto = function(key) {
-  photoTargetKey = key;
-  document.getElementById('photo-input').click();
-};
-
-document.getElementById('photo-input').onchange = async (e) => {
-  const f = e.target.files[0]; e.target.value = '';
-  const key = photoTargetKey; if (!f || !key) return;
-  showToast('사진 줄이는 중...', 15000);
-  try {
-    const img = await loadImg(f);
-    const thumb = shrink(img, 360, 0.6);
-    const full = makeFull(img);
-    const { y, md } = pkParts(key);
-    setLocalThumb(key, thumb);
-    await Promise.all([ set(ref(db, `photo_thumbs/${y}/${md}`), thumb), set(ref(db, `photos/${y}/${md}`), full) ]);
-    showToast(`사진 저장 ✓ (${Math.round(full.length * 0.75 / 1024)}KB)`);
-  } catch (err) {
-    console.warn(err);
-    showToast('⚠️ 사진 저장 실패: ' + (err.message || '알 수 없는 오류'), 5000);
-  }
-};
-
-window.openPhoto = function(key) {
-  const { y, md } = pkParts(key);
-  const thumb = (photoThumbs[y] || {})[md]; if (!thumb) return;
-  viewerKey = key; viewerFull = null;
-  const [m, d] = md.split('-');
-  document.getElementById('pv-date').textContent = `${y}년 ${m}월 ${d}일`;
-  document.getElementById('pv-img').src = thumb;
-  document.getElementById('photo-viewer').classList.add('open');
-  get(ref(db, `photos/${y}/${md}`)).then(snap => {
-    if (viewerKey === key && snap.exists()) { viewerFull = snap.val(); document.getElementById('pv-img').src = viewerFull; }
-  }).catch(err => console.warn(err));
-};
-
-window.closePhotoViewer = function() {
-  document.getElementById('photo-viewer').classList.remove('open');
-  document.getElementById('pv-img').src = '';
-  viewerKey = null; viewerFull = null;
-};
-
-window.replacePhoto = function() {
-  const key = viewerKey; if (!key) return;
-  closePhotoViewer();
-  pickPhoto(key);
-};
-
-window.deletePhoto = async function() {
-  const key = viewerKey; if (!key) return;
-  if (!confirm('이 사진을 삭제할까요?')) return;
-  const { y, md } = pkParts(key);
-  const thumb = (photoThumbs[y] || {})[md];
-  let full = viewerFull;
-  if (!full) {
-    try { const snap = await get(ref(db, `photos/${y}/${md}`)); full = snap.exists() ? snap.val() : thumb; }
-    catch (e) { full = thumb; }
-  }
-  closePhotoViewer();
-  setLocalThumb(key, null);
-  set(ref(db, `photo_thumbs/${y}/${md}`), null);
-  set(ref(db, `photos/${y}/${md}`), null);
-  showUndoToast('사진 삭제됨', () => {
-    setLocalThumb(key, thumb);
-    set(ref(db, `photo_thumbs/${y}/${md}`), thumb);
-    set(ref(db, `photos/${y}/${md}`), full);
-  });
-};
-
-/* ══ Firebase 동기화 ══ */
-function syncWithFirebase() {
-  photosEnabled = true;
-  const allLoaded = () => dataLoaded.diary && dataLoaded.reading && dataLoaded.calendar && dataLoaded.deletedCal;
-  const doRender = () => {
-    if (!tableBuilt) { if (!allLoaded()) return; buildTable(); tableBuilt = true; }
-    executeSearch(false, lastSearchType);
-
-    if (!initialLoadDone && dataLoaded.diary && dataLoaded.reading && dataLoaded.calendar && dataLoaded.deletedCal) {
-      initialLoadDone = true;
-      setTimeout(() => {
-        const wantWrite = new URLSearchParams(location.search).has('write');
-        if (window.innerWidth > 768 || wantWrite) {
-          goToToday();
-        } else {
-          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        }
-      }, 150);
-    }
-  };
-  let renderTimer = null;
-  const triggerRender = () => {
-    if (renderTimer) return;
-    renderTimer = setTimeout(() => { renderTimer = null; doRender(); }, 80);
-  };
-
-  onValue(ref(db, 'diary_data'), (snapshot) => { entries = snapshot.exists() ? snapshot.val() : {}; dataLoaded.diary = true; triggerRender(); }, (err) => { dbReadError(err); dataLoaded.diary = true; triggerRender(); });
-  onValue(ref(db, 'reading_data'), (snapshot) => { readingEntries = snapshot.exists() ? snapshot.val() : {}; dataLoaded.reading = true; triggerRender(); }, (err) => { dbReadError(err); dataLoaded.reading = true; triggerRender(); });
-  onValue(ref(db, 'calendar_data'), (snapshot) => { calendarEntries = snapshot.exists() ? snapshot.val() : {}; dataLoaded.calendar = true; triggerRender(); }, (err) => { dbReadError(err); dataLoaded.calendar = true; triggerRender(); });
-  onValue(ref(db, 'deleted_calendar_data'), (snapshot) => { deletedCalendarEvents = snapshot.exists() ? snapshot.val() : {}; dataLoaded.deletedCal = true; triggerRender(); }, (err) => { dbReadError(err); dataLoaded.deletedCal = true; triggerRender(); });
-
-  // 일부 데이터가 늦어도 표가 비어 있지 않도록 안전장치
-  setTimeout(() => { if (!tableBuilt) { Object.keys(dataLoaded).forEach(k => { dataLoaded[k] = true; }); triggerRender(); } }, 4000);
-
-  loadMemos();
-  loadSecrets();
-}
-
-document.getElementById('btn-reading-mode').onclick = () => {
-  isReadingMode = !isReadingMode; const btn = document.getElementById('btn-reading-mode'); const tableWrap = document.getElementById('table-wrap');
-  if (isReadingMode) { btn.textContent = '📖 전체 일기 보기'; btn.classList.replace('teal', 'gray'); tableWrap.classList.add('reading-mode-active'); }
-  else { btn.textContent = '📚 독서 기록 모아보기'; btn.classList.replace('gray', 'teal'); tableWrap.classList.remove('reading-mode-active'); }
-  executeSearch(false, 'diary');
-};
-
-// 숨겨진 독서 기록 창을 여는 함수
-window.revealReading = function(tdEl, key) {
-  if (isReadingMode) return;
-  const readPart = tdEl.querySelector('.reading-part');
-  const addBtn = tdEl.querySelector('.reading-add');
-  if (readPart && readPart.style.display === 'none') {
-    readPart.style.display = 'block';
-    if (addBtn) addBtn.style.display = 'none';
-    if (activeEditor) closeEditor();
-    openSection(readPart, 'reading', key, null);
-  }
-};
-
-// 날짜 줄은 필요한 것만 만든다 (평소엔 펼친 달, 검색할 땐 결과가 있는 날짜만)
-const builtDays = new Map();   // 달 → 이미 만든 날짜들
-const rowEls = new Map();      // 달*100+날짜 → <tr> (줄을 끼워 넣을 위치를 찾는 데 씀)
-function daysIn(m) { return m === 2 ? 29 : ([4, 6, 9, 11].includes(m) ? 30 : 31); }
-
-// from~to일의 날짜 줄 HTML (칸은 비워 둠)
-function dayRowsHtml(m, from, to) {
-  const nowD = new Date();
-  const todayStr = `${nowD.getFullYear()}-${nowD.getMonth() + 1}-${nowD.getDate()}`;
-  const closed = openMonths.has(m) ? '' : ' collapsed-row';
-  let html = '';
-  for (let d = from; d <= to; d++) {
-    const refDow = new Date(nowD.getFullYear(), m - 1, d).getDay();
-    const dateCellCls = refDow === 0 ? ' sun' : (refDow === 6 ? ' sat' : '');
-    html += `<tr class="day-row month-${m}${closed}"><td class="date-cell${dateCellCls}" onclick="toggleRowExpand(this.parentElement, event)"><span class="date-label">${m}/${d}</span></td>`;
-    YEARS.forEach(y => {
-      const key = `${y}-${m}-${d}`;
-      html += `<td class="entry-cell year-col${collapsedYears.includes(y) ? ' collapsed-year' : ''}${key === todayStr ? ' is-today' : ''}" data-year="${y}" data-key="${key}" onclick="if(this.classList.contains('collapsed-year')) toggleYear(${y});"></td>`;
-    });
-    html += '</tr>';
-  }
-  return html;
-}
-
-// 날짜 줄 만들기. days가 없으면 그 달 전체, 있으면 그 날짜들만 (이미 있는 줄은 건너뜀). 새로 만든 줄 목록을 돌려줌
-function ensureRows(m, days) {
-  const n = daysIn(m);
-  let have = builtDays.get(m);
-  if (have && have.size >= n) return [];
-  const div = document.querySelector(`.month-divider[data-month="${m}"]`);
-  if (!div) return [];
-  if (!have) { have = new Set(); builtDays.set(m, have); }
-  const need = [];
-  if (days) { days.forEach(d => { if (d >= 1 && d <= n && !have.has(d)) need.push(d); }); need.sort((x, y) => x - y); }
-  else for (let d = 1; d <= n; d++) if (!have.has(d)) need.push(d);
-  const made = [];
-  for (let i = 0; i < need.length;) {
-    let j = i; while (j + 1 < need.length && need[j + 1] === need[j] + 1) j++;
-    const a = need[i], b = need[j];
-    let p = a - 1; while (p >= 1 && !have.has(p)) p--;          // 바로 앞에 있는 줄(없으면 달 구분줄) 뒤에 끼워 넣음
-    const anchor = p >= 1 ? rowEls.get(m * 100 + p) : div;
-    anchor.insertAdjacentHTML('afterend', dayRowsHtml(m, a, b));
-    let tr = anchor.nextElementSibling;
-    for (let d = a; d <= b; d++, tr = tr.nextElementSibling) { rowEls.set(m * 100 + d, tr); have.add(d); made.push(tr); }
-    i = j + 1;
-  }
-  return made;
-}
-
-// 새로 만든 줄에서 보이는 해의 칸만 채움 (render=false면 호출한 쪽에서 곧바로 그림)
-function fillNewRows(rows, render = true) {
-  if (!rows.length) return;
-  const todayStr = todayKey();
-  rows.forEach(tr => {
-    for (let i = 1; i < tr.children.length; i++) {
-      const td = tr.children[i];
-      if (td.classList.contains('collapsed-year')) continue;
-      td.innerHTML = cellInner(td.dataset.key, todayStr);
-      if (render) renderCell(td, curQuery, curSearchType, todayStr);
-      const pd = photoThumbs[td.dataset.year];
-      if (pd && pd[td.dataset.key.slice(5)]) renderPhotoCell(td, pd);
-    }
-  });
-}
-function ensureMonthBuilt(m) { fillNewRows(ensureRows(m, null)); }
-
-// 지금 화면에 필요한 날짜 줄: 달 → 날짜들 (null이면 그 달 전체). 검색·독서 모아보기는 해당 날짜만.
-function rowsFor(query, searchType) {
-  const plan = new Map();
-  const normal = !isReadingMode && (searchType !== 'diary' || query === '');
-  if (normal) { openMonths.forEach(m => plan.set(m, null)); return plan; }
-  const dq = searchType === 'diary' && query !== '';
-  const md = k => { const p = k.split('-'); return p[1] * 100 + +p[2]; };
-  const inYears = k => YEARS.includes(parseInt(k));
-  const readingRows = new Set();
-  for (const k in readingEntries) { const v = readingEntries[k]; if (v && v.trim() !== '' && inYears(k)) readingRows.add(md(k)); }
-  let rows;
-  if (isReadingMode && !dq) rows = readingRows;
-  else {
-    rows = new Set();
-    [entries, readingEntries, calendarEntries].forEach(map => {
-      for (const k in map) { const v = map[k]; if (v && inYears(k) && String(v).toLowerCase().includes(query)) rows.add(md(k)); }
-    });
-    if (isReadingMode) rows = new Set([...rows].filter(x => readingRows.has(x)));
-  }
-  rows.forEach(x => { const m = Math.floor(x / 100); let st = plan.get(m); if (!st) plan.set(m, st = new Set()); st.add(x % 100); });
-  return plan;
-}
-
-function buildTable() {
-  const thead = document.getElementById('table-head'); const tbody = document.getElementById('table-body');
-  builtDays.clear(); rowEls.clear();
-
-  let headHtml = '<tr><th style="left:0;z-index:60;">날짜</th>';
-  YEARS.forEach(y => { headHtml += `<th class="year-col" data-year="${y}" onclick="toggleYear(${y})" title="클릭하여 연도 접기/펼치기"><div class="year-title-text">${y}년</div></th>`; });
-  headHtml += '</tr>'; thead.innerHTML = headHtml;
-
-  let html = '';
-  MONTHS.forEach(m => { html += `<tr class="month-divider" data-month="${m}"><td colspan="${YEARS.length + 1}">${m}월</td></tr>`; });
-  tbody.innerHTML = html;
-  tbody.querySelectorAll('.month-divider').forEach(tr => { tr.onclick = () => toggleMonth(parseInt(tr.dataset.month)); });
-
-  applyCollapsedYears();
-}
-
-window.toggleYear = function(y) {
-  yearsBeforeSearch = null;
-  if (collapsedYears.includes(y)) collapsedYears = collapsedYears.filter(year => year !== y);
-  else collapsedYears.push(y);
-  applyCollapsedYears();
-};
-document.getElementById('btn-toggle-years').onclick = () => {
-  yearsBeforeSearch = null;
-  if (collapsedYears.length === 0) { const cy = new Date().getFullYear(); collapsedYears = YEARS.filter(y => y < cy - 4 || y > cy); }
-  else collapsedYears = [];
-  applyCollapsedYears();
-};
-function applyCollapsedYears() {
-  document.querySelectorAll('.year-col').forEach(el => { const y = parseInt(el.dataset.year); if (collapsedYears.includes(y)) el.classList.add('collapsed-year'); else el.classList.remove('collapsed-year'); });
-  const btn = document.getElementById('btn-toggle-years'); if (btn) btn.textContent = collapsedYears.length === 0 ? '📅 기본 5년만 보기' : '📅 전체 연도 펼치기';
-  updateYearBar();
-  YEARS.forEach(y => { if (!collapsedYears.includes(y)) ensureYearBuilt(y); });
-  if (photosEnabled) YEARS.forEach(y => { if (!collapsedYears.includes(y)) ensurePhotoListener(y); });
-}
-
-
-/* ══ 모바일 연도 이동 줄 ══ */
-function visibleYears() { return YEARS.filter(y => !collapsedYears.includes(y)); }
-function updateYearBar() {
-  const vis = visibleYears();
-  const single = vis.length === 1 ? vis[0] : null;
-  const base = single !== null ? single : currentYear;
-  const prev = document.getElementById('yb-prev'), next = document.getElementById('yb-next'), cur = document.getElementById('yb-cur');
-  if (!prev) return;
-  const iPrev = YEARS.indexOf(base) - 1, iNext = YEARS.indexOf(base) + 1;
-  prev.disabled = iPrev < 0; next.disabled = iNext >= YEARS.length;
-  prev.textContent = iPrev >= 0 ? `‹ ${YEARS[iPrev]}` : '';
-  next.textContent = iNext < YEARS.length ? `${YEARS[iNext]} ›` : '';
-  cur.textContent = single !== null ? `${single}년` : '여러 해 · 올해로';
-  prev.dataset.y = YEARS[iPrev] || ''; next.dataset.y = YEARS[iNext] || '';
-}
-function goToYear(y) {
-  if (!y) return;
-  yearsBeforeSearch = null;
-  collapsedYears = YEARS.filter(v => v !== y);
-  applyCollapsedYears();
-  const wrap = document.getElementById('table-wrap'); if (wrap) wrap.scrollLeft = 0;
-}
-document.getElementById('yb-prev').onclick = (e) => goToYear(parseInt(e.currentTarget.dataset.y));
-document.getElementById('yb-next').onclick = (e) => goToYear(parseInt(e.currentTarget.dataset.y));
-document.getElementById('yb-cur').onclick = () => goToYear(currentYear);
-updateYearBar();
-
-window.toggleRowExpand = function(rowEl, event) {
-  event.stopPropagation(); const isExpanded = rowEl.classList.contains('expanded-row');
-  document.querySelectorAll('.day-row.expanded-row').forEach(el => el.classList.remove('expanded-row'));
-  if (isExpanded) rowEl.classList.remove('expanded-row'); else rowEl.classList.add('expanded-row');
-};
-
-// 일기장 커서 위치 계산용 보조 함수
-function getCaretPos(e, container, textValue) {
-  if (!e || !container) return -1;
-  let x = e.clientX, y = e.clientY;
-  if (x === undefined && e.touches && e.touches.length > 0) { x = e.touches[0].clientX; y = e.touches[0].clientY; }
-
-  try {
-    let range;
-    if (document.caretPositionFromPoint) {
-      let pos = document.caretPositionFromPoint(x, y);
-      if (pos) { range = document.createRange(); range.setStart(pos.offsetNode, pos.offset); }
-    } else if (document.caretRangeFromPoint) {
-      range = document.caretRangeFromPoint(x, y);
-    }
-    if (range) {
-      let preCaretRange = range.cloneRange();
-      preCaretRange.selectNodeContents(container);
-      preCaretRange.setEnd(range.startContainer, range.startOffset);
-      return preCaretRange.toString().length;
-    }
-  } catch(err) {}
-
-  try {
-    if (textValue) {
-      let rect = container.getBoundingClientRect();
-      let relY = y - rect.top;
-      let lineHeight = parseInt(window.getComputedStyle(container).lineHeight) || 22;
-      let lineIdx = Math.max(0, Math.floor(relY / lineHeight));
-      let lines = textValue.split('\n');
-      if (lineIdx >= lines.length) return textValue.length;
-      let pos = 0;
-      for (let i = 0; i < lineIdx; i++) pos += lines[i].length + 1;
-      let relX = x - rect.left - 12;
-      let charW = parseInt(window.getComputedStyle(container).fontSize) * 0.7;
-      let charOffset = Math.max(0, Math.floor(relX / charW));
-      pos += Math.min(charOffset, lines[lineIdx].length);
-      return pos;
-    }
-  } catch(e) {}
-  return -1;
-}
-
-// 일기장 글쓰기 로직
-window.openSection = function(sectionEl, type, key, event) {
-  if (event) event.stopPropagation();
-  if (sectionEl.closest('td').classList.contains('collapsed-year')) { toggleYear(parseInt(sectionEl.closest('td').dataset.year)); return; }
-  if (activeEditor && activeEditor.key === key && activeEditor.type === type) return;
-  if (activeEditor) closeEditor();
-
-  sectionEl.closest('td').classList.add('editing');
-  const span = sectionEl.querySelector('.cell-text');
-  const text = (type === 'reading') ? (readingEntries[key] || '') : (entries[key] || '');
-  const caretPos = getCaretPos(event, span, text);
-  if (span) span.style.display = 'none';
-
-  const ta = document.createElement('textarea');
-  ta.className = 'cell-textarea'; ta.value = text;
-  ta.setAttribute('spellcheck', 'false');
-  ta.onclick = (e) => e.stopPropagation();
-  ta.placeholder = (type === 'reading') ? '📚 읽은 도서 감상평 기록...' : '오늘의 일기 기록 중...';
-  if (type === 'reading') ta.style.backgroundColor = '#fdfdfd';
-
-  sectionEl.appendChild(ta); ta.focus();
-  const res = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
-  ta.oninput = res; res();
-  activeEditor = { sectionEl, ta, span, type, key };
-  ta.onblur = () => closeEditor();
-  if (caretPos >= 0) setTimeout(() => { ta.setSelectionRange(caretPos, caretPos); }, 10);
-};
-
-window.closeEditor = function() {
-  if (!activeEditor) return; const { sectionEl, ta, span, type, key } = activeEditor; const val = ta.value.trim();
-  if (type === 'diary') { if (val !== (entries[key] || '')) { entries[key] = val; set(ref(db, 'diary_data/' + key), val).then(() => showToast('일기 저장 ✓')); } }
-  else { if (val !== (readingEntries[key] || '')) { readingEntries[key] = val; set(ref(db, 'reading_data/' + key), val).then(() => showToast('독서 저장 ✓')); } }
-  { const td = sectionEl.closest('td'); setTimeout(() => td.classList.remove('editing'), 600); }
-  if (span) span.style.display = 'block'; ta.remove(); activeEditor = null;
-  if (!document.getElementById('search-input').value.trim() && !isReadingMode) renderCell(sectionEl.closest('td'), '', curSearchType, todayKey());
-  else executeSearch(false, lastSearchType);
-};
-
-let lastSearchType = 'memo';
-
-let searchDebounce = null;
-document.getElementById('btn-search-memo').onclick = () => {
-  clearTimeout(searchDebounce);
-  lastSearchType = 'memo';
-  executeSearch(true, 'memo');
-};
-document.getElementById('btn-search-diary').onclick = () => {
-  clearTimeout(searchDebounce);
-  lastSearchType = 'diary';
-  executeSearch(true, 'diary');
-};
-document.getElementById('search-input').oninput = () => {
-  clearTimeout(searchDebounce);
-  searchDebounce = setTimeout(() => executeSearch(false, lastSearchType), 200);
-};
-document.getElementById('search-input').onkeydown = (e) => {
-  if (e.key === 'Enter') {
-    clearTimeout(searchDebounce);
-    executeSearch(true, lastSearchType);
-  }
-};
-
-// 칸 안쪽 HTML (보이는 해만 만들어서 화면 요소 수를 줄임)
-function cellInner(key, todayStr) {
-  const isToday = (key === todayStr);
-  const hasReadingVal = readingEntries[key] && readingEntries[key].trim() !== '';
-  const readStyle = (isToday || hasReadingVal) ? '' : 'display:none;';
-  return `<div class="entry-container">
-            <button class="photo-add" title="대표 사진" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); pickPhoto('${key}')">📷</button>
-            <div class="calendar-part" id="cal-box-${key}"></div>
-            <div class="photo-part" onclick="event.stopPropagation(); openPhoto('${key}')"></div>
-            <div class="diary-part" onclick="openSection(this, 'diary', '${key}', event)">
-              <span class="cell-text"></span>
-            </div>
-            <div class="reading-add" onclick="event.stopPropagation(); revealReading(this.closest('td'), '${key}')">＋📚 독서 기록</div>
-            <div class="reading-part" onclick="openSection(this, 'reading', '${key}', event)" style="${readStyle}">
-              <span class="cell-text"></span>
-            </div>
-          </div>`;
-}
-
-function todayKey() { const n = new Date(); return `${n.getFullYear()}-${n.getMonth() + 1}-${n.getDate()}`; }
-let curQuery = '', curSearchType = 'memo';
-
-// 칸 하나를 그리고, 검색어에 해당하는지 알려줌. 접힌 연도는 그리지 않고 검사만 함.
-function renderCell(td, query, searchType, todayStr) {
-  const key = td.dataset.key;
-  const dOrig = entries[key] || '', rOrig = readingEntries[key] || '', cOrig = calendarEntries[key] || '';
-  const reading = rOrig.trim() !== '';
-  const dSearch = query !== '' && searchType === 'diary';
-  const match = dSearch && (dOrig.toLowerCase().includes(query) || rOrig.toLowerCase().includes(query) || cOrig.toLowerCase().includes(query));
-
-  if (!td.firstElementChild) return { match, reading };            // 아직 안 만든 칸
-  if (td.classList.contains('collapsed-year')) { td._stale = true; return { match, reading }; }   // 접힌 해: 펼칠 때 다시 그림
-  td._stale = false;
-
-  const dSpan = td.querySelector('.diary-part .cell-text'), rSpan = td.querySelector('.reading-part .cell-text');
-  const cDiv = td.querySelector('.calendar-part'), rPart = td.querySelector('.reading-part'), addBtn = td.querySelector('.reading-add');
-
-  if (rPart && !isReadingMode) {
-    const show = (key === todayStr || reading);
-    rPart.style.display = show ? '' : 'none';
-    if (addBtn) addBtn.style.display = show ? 'none' : 'block';
-  }
-
-  if (cOrig.trim() !== '') {
-    cDiv.style.display = 'block';
-    let html = '';
-    cOrig.split('\n').filter(l => l.trim() !== '').forEach(line => {
-      const dispLine = (dSearch && line.toLowerCase().includes(query)) ? hlHtml(line, query) : escHtml(line);
-      const safeLine = encodeURIComponent(line).replace(/'/g, '%27');
-      html += `<div class="cal-event-line"><span class="cal-event-text">${dispLine}</span> <span class="cal-del-btn" onclick="deleteCalendarLine(event, '${key}', '${safeLine}')">❌</span></div>`;
-    });
-    cDiv.innerHTML = html;
-  } else { cDiv.style.display = 'none'; cDiv.innerHTML = ''; }
-
-  if (dSpan) dSpan.innerHTML = (dSearch && dOrig.toLowerCase().includes(query)) ? hlHtml(dOrig, query) : escHtml(dOrig);
-  if (rSpan) rSpan.innerHTML = reading || rOrig ? ((dSearch && rOrig.toLowerCase().includes(query)) ? '📚 ' + hlHtml(rOrig, query) : '📚 ' + escHtml(rOrig)) : '';
-  return { match, reading };
-}
-
-// 보이는 해의 칸만 만들고(처음 한 번), 접혀 있는 동안 바뀐 칸은 다시 그림
-function ensureYearBuilt(y) {
-  const todayStr = todayKey();
-  let built = false;
-  document.querySelectorAll(`td.entry-cell[data-year="${y}"]`).forEach(td => {
-    if (!td.firstElementChild) { td.innerHTML = cellInner(td.dataset.key, todayStr); built = true; renderCell(td, curQuery, curSearchType, todayStr); }
-    else if (td._stale) renderCell(td, curQuery, curSearchType, todayStr);
-  });
-  if (built && typeof renderYearPhotos === 'function') renderYearPhotos(y);
-}
-
-// 메모 칸 표시(검색어 강조)
-function renderMemoDisp(query, searchType) {
-  [1, 2].forEach(num => {
-    const disp = document.getElementById(`memo-disp-${num}`);
-    const container = document.getElementById(`memo-container-${num}`);
-    const text = memoData[num] || '';
-    if (searchType === 'memo' && query && text.toLowerCase().includes(query)) {
-      disp.innerHTML = hlHtml(text, query);
-      container.classList.add('memo-match');
-    } else {
-      disp.innerHTML = escHtml(text); container.classList.remove('memo-match');
-    }
-  });
-}
-
-function executeSearch(isNext = false, searchType = 'memo') {
-  const query = document.getElementById('search-input').value.trim().toLowerCase();
-  if (isNext && query !== '' && query === lastSearchQuery) { scrollToNextMark(); return; }
-  lastSearchQuery = query; currentMarkIdx = 0;
-
-  curQuery = query; curSearchType = searchType;
-  renderMemoDisp(query, searchType);
-
-  const newRows = [];
-  rowsFor(query, searchType).forEach((days, m) => ensureRows(m, days).forEach(tr => newRows.push(tr)));
-  fillNewRows(newRows, false);          // 칸 내용은 아래 반복문에서 그림
-  const dayRows = document.querySelectorAll('.day-row');
-  const monthDividers = document.querySelectorAll('.month-divider');
-
-  const activeMonths = new Set(); let matchedYears = new Set();
-  const nowD = new Date();
-  const todayStr = `${nowD.getFullYear()}-${nowD.getMonth() + 1}-${nowD.getDate()}`;
-
-  dayRows.forEach(row => {
-    let hasMatch = false; let hasReadingInRow = false;
-
-    for (let i = 1; i < row.children.length; i++) {
-      const td = row.children[i];
-      const r = renderCell(td, query, searchType, todayStr);
-      if (r.reading) hasReadingInRow = true;
-      if (r.match) { hasMatch = true; matchedYears.add(parseInt(td.dataset.year)); }
-    }
-
-    if (searchType === 'memo') {
-      row.style.display = '';
-      if (!isReadingMode) {
-        applyMonthState(row);
-      } else {
-        if (!hasReadingInRow) row.style.display = 'none';
-        else row.classList.remove('collapsed-row');
-      }
-      if (row.style.display !== 'none') activeMonths.add(row.className.match(/month-(\d+)/)[1]);
-    } else {
-      let queryActive = (query !== '');
-      let shouldShow = isReadingMode ? (queryActive ? (hasMatch && hasReadingInRow) : hasReadingInRow) : (queryActive ? hasMatch : true);
-
-      if (shouldShow) {
-        row.style.display = '';
-        if (queryActive || isReadingMode) row.classList.remove('collapsed-row');
-        activeMonths.add(row.className.match(/month-(\d+)/)[1]);
-      } else {
-        row.style.display = 'none';
-      }
-    }
-  });
-
-  // 평소 화면에서는 아직 안 만든 달의 구분줄도 그대로 보여 줌
-  const normalMode = !isReadingMode && (searchType !== 'diary' || query === '');
-  monthDividers.forEach(div => {
-    div.style.display = (normalMode || activeMonths.has(div.getAttribute('data-month'))) ? '' : 'none';
-  });
-
-  if (searchType === 'diary') {
-    if (matchedYears.size > 0) {
-      if (yearsBeforeSearch === null) yearsBeforeSearch = [...collapsedYears];
-      matchedYears.forEach(y => { if (collapsedYears.includes(y)) collapsedYears = collapsedYears.filter(cy => cy !== y); }); applyCollapsedYears();
-    }
-    if (!query && yearsBeforeSearch !== null) {
-      collapsedYears = yearsBeforeSearch; yearsBeforeSearch = null; applyCollapsedYears();
-    }
-    if (!query && !isReadingMode) {
-      monthDividers.forEach(div => div.style.display = '');
-      dayRows.forEach(row => { row.style.display = ''; applyMonthState(row); });
-    }
-  }
-
-  if (query) setTimeout(scrollToNextMark, 100);
-}
-
-function scrollToNextMark() {
-  const marks = document.querySelectorAll('mark');
-  if (marks.length === 0) return;
-  marks.forEach(m => m.classList.remove('active-mark'));
-
-  currentMarkIdx = currentMarkIdx % marks.length;
-  const targetMark = marks[currentMarkIdx];
-  targetMark.classList.add('active-mark');
-
-  const memoDisp = targetMark.closest('.memo-disp');
-  if (memoDisp) {
-    { const mn = memoDisp.id === 'memo-disp-2' ? 2 : 1; if (vaults[mn].open >= 0) closeSecretOverlay(mn); }
-    // 모바일에서는 검색어가 있는 메모로 자동 전환
-    if (window.innerWidth <= 768) {
-      setMobileMemo(memoDisp.id === 'memo-disp-2' ? 2 : 1);
-    }
-
-    const edit = memoDisp.nextElementSibling;
-    let targetScroll = 0;
-
-    if (window.innerWidth <= 768) {
-      targetScroll = Math.max(0, targetMark.offsetTop - memoDisp.clientHeight + 80);
-    } else {
-      targetScroll = Math.max(0, targetMark.offsetTop - 40);
-    }
-
-    if (edit) edit.scrollTo({ top: targetScroll, behavior: 'smooth' });
-    memoDisp.scrollTo({ top: targetScroll, behavior: 'smooth' });
-
-  } else {
-    targetMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
-  currentMarkIdx++;
-}
-
-function escapeRegExp(string) { return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-function hlHtml(raw, query) {
-  const re = new RegExp(escapeRegExp(query), 'gi');
-  let out = '', last = 0, m;
-  while ((m = re.exec(raw)) !== null) {
-    out += escHtml(raw.slice(last, m.index)) + '<mark>' + escHtml(m[0]) + '</mark>';
-    last = m.index + m[0].length;
-    if (m[0].length === 0) re.lastIndex++;
-  }
-  return out + escHtml(raw.slice(last));
-}
-function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-function toggleMonth(m) {
-  if (document.getElementById('search-input').value.trim() || isReadingMode) return;
-  if (openMonths.has(m)) openMonths.delete(m); else openMonths.add(m);
-  if (openMonths.has(m)) ensureMonthBuilt(m);
-  document.querySelectorAll(`.month-${m}`).forEach(r => r.classList.toggle('collapsed-row', !openMonths.has(m)));
-}
-
-let toastTimer = null;
-function showToast(msg, ms = 2200) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms); }
-
-window.goToToday = function() {
-  const searchInput = document.getElementById('search-input');
-  if (searchInput.value.trim() !== '') { searchInput.value = ''; }
-  if (isReadingMode) { document.getElementById('btn-reading-mode').click(); }
-  else { executeSearch(false, 'diary'); }
-
-  const now = new Date(); const y = now.getFullYear(); const m = now.getMonth() + 1; const d = now.getDate(); const key = `${y}-${m}-${d}`;
-
-  if (window.innerWidth <= 768) {
-    collapsedYears = YEARS.filter(year => year !== y);
-    applyCollapsedYears();
-  } else {
-    if (collapsedYears.includes(y)) toggleYear(y);
-  }
-
-  setTimeout(() => {
-    if (!openMonths.has(m)) toggleMonth(m); else ensureMonthBuilt(m);
-    const targetTd = document.querySelector(`td[data-key="${key}"]`);
-    if (targetTd) {
-
-      const targetDiaryPart = targetTd.querySelector('.diary-part');
-      if (targetDiaryPart) openSection(targetDiaryPart, 'diary', key, null);
-
-      targetTd.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-      if (window.innerWidth <= 768) {
-        const wrap = document.getElementById('table-wrap');
-        if (wrap) wrap.scrollTo({ left: targetTd.offsetLeft - 60, behavior: 'smooth' });
-      }
-    }
-  }, 150);
-};
-
-/* ══ 엑셀 저장 / 불러오기 ══ */
-function mapToSheet(map) {
-  const data = [['날짜','요일',...YEARS.map(y=>y+'년')]];
-  MONTHS.forEach(m => {
-    for (let d = 1; d <= 31; d++) {
-      if (m === 2 && d > 29) continue;
-      if ([4, 6, 9, 11].includes(m) && d > 30) continue;
-      const row = [`${m}월 ${d}일`, DAYS[new Date(2024, m-1, d).getDay()]];
-      YEARS.forEach(y => row.push(map[`${y}-${m}-${d}`] || ''));
-      data.push(row);
-    }
-  });
-  return XLSX.utils.aoa_to_sheet(data);
-}
-
-function exportToExcel() {
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, mapToSheet(entries), '다이어리');
-  XLSX.utils.book_append_sheet(wb, mapToSheet(readingEntries), '독서기록');
-  XLSX.utils.book_append_sheet(wb, mapToSheet(calendarEntries), '캘린더');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['메모 1','메모 2'],[memoData[1], memoData[2]]]), '메모');
-  const t = new Date();
-  const ds = `${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
-  XLSX.writeFile(wb, `다이어리_${ds}.xlsx`);
-  showToast('엑셀 저장 완료 📥');
-}
-
-document.getElementById('btn-export').onclick = exportToExcel;
-document.getElementById('btn-import-trigger').onclick = () => document.getElementById('excel-file-input').click();
-
-function sheetToMap(ws) {
-  const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
-  const map = {};
-  if (rows.length < 2) return map;
-  const yearColMap = {};
-  rows[0].forEach((cell, i) => { const m = String(cell).match(/(\d{4})/); if (m) yearColMap[parseInt(m[1])] = i; });
-  rows.slice(1).forEach(row => {
-    const ds = String(row[0] || '').replace(/\s+/g, '');
-    if (!ds) return;
-    let month, day;
-    const m1 = ds.match(/^(\d+)월(\d+)일$/), m2 = ds.match(/^(\d+)\/(\d+)$/);
-    if (m1) { month = parseInt(m1[1]); day = parseInt(m1[2]); }
-    else if (m2) { month = parseInt(m2[1]); day = parseInt(m2[2]); }
-    else return;
-    YEARS.forEach(y => {
-      const ci = yearColMap[y]; if (ci === undefined) return;
-      const val = String(row[ci] || '').trim();
-      if (val) map[`${y}-${month}-${day}`] = val;
-    });
-  });
-  return map;
-}
-
-// 예전 형식(한 칸에 일정+일기+독서가 합쳐진 것)을 분리
-function splitLegacyCell(val) {
-  let cal = '', reading = '', diary = val;
-  const rm = '[📚 독서 기록]\n';
-  const idx = diary.indexOf(rm);
-  if (idx !== -1) { reading = diary.slice(idx + rm.length).trim(); diary = diary.slice(0, idx).trim(); }
-  const head = diary.match(/^\[🗓\uFE0F? 일정\]\n/);
-  if (head) {
-    const rest = diary.slice(head[0].length);
-    const e = rest.indexOf('\n\n');
-    if (e === -1) { cal = rest.trim(); diary = ''; }
-    else { cal = rest.slice(0, e).trim(); diary = rest.slice(e + 2).trim(); }
-  }
-  return { cal, reading, diary };
-}
-
-document.getElementById('excel-file-input').onchange = (e) => {
-  const file = e.target.files[0]; if (!file) return; e.target.value = '';
-  const reader = new FileReader();
-  reader.onload = (evt) => {
-    try {
-      const wb = XLSX.read(evt.target.result, {type:'array'});
-      const find = k => wb.SheetNames.find(n => n.includes(k));
-      const diarySheet = find('다이어리') || wb.SheetNames[0];
-      const readSheet = find('독서'), calSheet = find('캘린더');
-
-      let newEntries = sheetToMap(wb.Sheets[diarySheet]), newReading = {}, newCal = {};
-      if (readSheet || calSheet) {
-        if (readSheet) newReading = sheetToMap(wb.Sheets[readSheet]);
-        if (calSheet) newCal = sheetToMap(wb.Sheets[calSheet]);
-      } else {
-        const legacy = newEntries; newEntries = {};
-        for (const k in legacy) {
-          const p = splitLegacyCell(legacy[k]);
-          if (p.diary) newEntries[k] = p.diary;
-          if (p.reading) newReading[k] = p.reading;
-          if (p.cal) newCal[k] = p.cal;
-        }
-      }
-
-      let hasMemo = false, m1 = '', m2 = '';
-      const msn = find('메모');
-      if (msn) {
-        const mr = XLSX.utils.sheet_to_json(wb.Sheets[msn], {header:1, defval:''});
-        if (mr.length >= 2) { hasMemo = true; m1 = String(mr[1][0] || ''); m2 = String(mr[1][1] || ''); }
-      }
-
-      const total = Object.keys(newEntries).length + Object.keys(newReading).length + Object.keys(newCal).length;
-      if (total === 0) return alert('유효 데이터 없음');
-      pendingImportData = { entries: newEntries, reading: newReading, calendar: newCal, hasMemo, memo1: m1, memo2: m2 };
-      document.getElementById('modal-file-name').textContent =
-        `📄 ${file.name} (일기 ${Object.keys(newEntries).length} / 독서 ${Object.keys(newReading).length} / 일정 ${Object.keys(newCal).length})`;
-      document.getElementById('confirm-modal').classList.add('open');
-    } catch (err) { alert('분석 오류: ' + err.message); }
-  };
-  reader.readAsArrayBuffer(file);
-};
-
-document.getElementById('btn-import-cancel').onclick = () => {
-  pendingImportData = null;
-  document.getElementById('confirm-modal').classList.remove('open');
-};
-
-document.getElementById('btn-import-confirm').onclick = async () => {
-  if (!pendingImportData) return;
-  document.getElementById('confirm-modal').classList.remove('open');
-  const p = pendingImportData;
-  try {
-    exportToExcel(); // 덮어쓰기 전에 현재 데이터를 자동 백업(다운로드)
-    await set(ref(db, 'diary_data'), p.entries);
-    await set(ref(db, 'reading_data'), p.reading);
-    await set(ref(db, 'calendar_data'), p.calendar);
-    if (p.hasMemo) {
-      await set(ref(db, 'memos'), { memo1: p.memo1, memo2: p.memo2 });
-      memoData[1] = p.memo1; memoData[2] = p.memo2;
-      document.getElementById('memo-edit-1').value = p.memo1;
-      document.getElementById('memo-edit-2').value = p.memo2;
-    }
-    executeSearch(false, lastSearchType);
-    pendingImportData = null;
-    alert('🎉 가져오기 성공! (덮어쓰기 전 데이터는 자동 백업 파일로 내려받았습니다)');
-  } catch (err) { alert('오류: ' + err.message); }
-};
-
-/* ══ 비밀번호(PIN) 변경 ══ */
-function openPwModal() { pwStep=1; pwInputs={1:'',2:'',3:''}; renderPwStep(); document.getElementById('pw-modal').classList.add('open'); }
-function closePwModal() { document.getElementById('pw-modal').classList.remove('open'); }
-document.getElementById('btn-open-pw').onclick = openPwModal; document.getElementById('btn-close-pw').onclick = closePwModal;
-
-let pwStep = 1; let pwInputs = { 1:'', 2:'', 3:'' }; let newPw = '';
-function renderPwStep() {
-  [1,2,3].forEach(i => document.getElementById(`pws-${i}`).classList.toggle('on', i===pwStep));
-  document.querySelectorAll('#pw-modal .step').forEach((el,i) => el.classList.toggle('active', i+1===pwStep));
-  document.querySelectorAll('.pw-error').forEach(e => e.classList.remove('show')); updatePwDots(pwStep, pwInputs[pwStep].length);
-}
-function updatePwDots(step, len) {
-  document.querySelectorAll(`#pw-dots-${step} .pw-pin-dot`).forEach((d,i) => d.classList.toggle('filled', i < len));
-}
-function showPwError(step, msg) {
-  const el = document.getElementById(`pw-err-${step}`); el.textContent = msg; el.classList.add('show');
-  pwInputs[step] = ''; updatePwDots(step, 0); setTimeout(() => el.classList.remove('show'), 1200);
-}
-document.getElementById('pw-numpad').onclick = (e) => {
-  const btn = e.target; if (!btn.classList.contains('pw-num-btn')) return;
-  const cur = pwInputs[pwStep];
-  if (btn.classList.contains('del')) pwInputs[pwStep] = cur.slice(0,-1); else if (cur.length < 4) pwInputs[pwStep] = cur + btn.dataset.n;
-  updatePwDots(pwStep, pwInputs[pwStep].length); if (pwInputs[pwStep].length === 4) setTimeout(() => handlePwInput(), 120);
-};
-
-function handlePwInput() {
-  const currentPw = localStorage.getItem(PW_KEY) || '0000';
-  if (pwStep === 1) { if (pwInputs[1] !== currentPw) showPwError(1, '현재 비밀번호가 틀렸습니다'); else { pwStep = 2; pwInputs[2] = ''; renderPwStep(); } }
-  else if (pwStep === 2) { newPw = pwInputs[2]; pwStep = 3; pwInputs[3] = ''; renderPwStep(); }
-  else if (pwStep === 3) { if (pwInputs[3] !== newPw) showPwError(3, '비밀번호가 일치하지 않습니다'); else { localStorage.setItem(PW_KEY, newPw); closePwModal(); showToast('비밀번호 변경 완료 🔑'); } }
-}
-
-/* ══ Google 로그인 (Firebase Auth) ══ */
-let syncStarted = false;
-
-window.startFirebaseApp = function() {
-  const overlay = document.getElementById('login-overlay');
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      overlay.style.display = 'none';
-      if (!syncStarted) { syncStarted = true; syncWithFirebase(); }
-    } else {
-      overlay.style.display = 'flex';
-    }
-  });
-};
-
-document.getElementById('btn-google-login').onclick = async () => {
-  try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
-  } catch (e) {
-    document.getElementById('login-msg').textContent = '로그인 실패: ' + e.code;
-  }
-};
-
-if (window.isUnlocked) window.startFirebaseApp();
-
-</script>
 </body>
 </html>
