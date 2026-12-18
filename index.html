@@ -561,7 +561,7 @@ function it(e) {
 }
 function J(e) {
   const t = L[e], n = t.menus[t.open];
-  n && (n.x = C(e, "text").value);
+  n && !(secCached && !ne) && (n.x = C(e, "text").value);
 }
 window.openSecretMenu = function(e, t) {
   const n = L[e];
@@ -931,7 +931,8 @@ function saveSecretsSoon() {
 }
 function lockSecrets(e) {
   [1, 2].forEach((t) => {
-    C(t, "text").readOnly = e, C(t, "title-input").readOnly = e;
+    const n = C(t, "text");
+    e ? n.setAttribute("inputmode", "none") : n.removeAttribute("inputmode"), C(t, "title-input").readOnly = e;
   });
 }
 async function showSecrets() {
@@ -985,9 +986,16 @@ function needLive(...e) {
   const t = (e.length ? e : Object.keys(live)).every((n) => live[n]);
   return t || w("⏳ 최신 내용을 확인한 뒤에 할 수 있어요", 2500), t;
 }
-[1, 2].forEach((e) => ["text", "title-input"].forEach((t) => C(e, t).addEventListener("click", () => {
-  secCached && !ne && w("⏳ 최신 내용을 확인한 뒤에 쓸 수 있어요", 2500);
-})));
+[1, 2].forEach((e) => {
+  const t = C(e, "text"), n = () => secCached && !ne;
+  C(e, "title-input").addEventListener("click", () => {
+    n() && w("⏳ 최신 내용을 확인한 뒤에 쓸 수 있어요", 2500);
+  }), t.addEventListener("beforeinput", (o) => {
+    n() && (o.preventDefault(), w("⏳ 최신 내용을 확인한 뒤에 쓸 수 있어요", 2500));
+  }), t.addEventListener("input", () => {
+    n() && We(e);
+  });
+});
 [1, 2].forEach((e) => document.getElementById(`memo-edit-${e}`).addEventListener("click", () => {
   fromCache && !ee && w("⏳ 최신 내용을 확인한 뒤에 쓸 수 있어요", 2500);
 }));
