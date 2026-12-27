@@ -484,6 +484,7 @@ function hideSecretOverlayQuietly(e) {
   t.open >= 0 && (J(e), t.timer && A(e)), t.open = -1, secretBySearch[e] = !1, hideSecretFind(e), C(e, "overlay").style.display = "none", U(e);
 }
 function openSecretBySearch(e, t) {
+  e === 2 && closeBooks();
   const n = L[e];
   n.open !== t && (n.open >= 0 && (J(e), n.timer && A(e)), n.open = t, secretBySearch[e] = !0, C(e, "overlay").style.display = "flex", We(e), U(e)), showSecretFind(e);
 }
@@ -564,6 +565,7 @@ function J(e) {
   n && !(secCached && !ne) && (n.x = C(e, "text").value);
 }
 window.openSecretMenu = function(e, t) {
+  e === 2 && closeBooks();
   const n = L[e];
   if (n.open === t) {
     closeSecretOverlay(e);
@@ -1023,6 +1025,145 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
     t.data === "diary-updated" && showUpdateBar();
   }), e.startMessages(), e.register("./sw.js").then(() => e.ready).then((t) => t.active && t.active.postMessage("diary-hello")).catch((t) => console.warn(t));
 }
+/* ── 책별 독서기록: 메모 2의 책 제목 ↔ 매일 쓰는 독서기록 ──
+   독서기록 첫 줄에 《책 제목》이 있으면 그 책의 기록으로 모아 보여 줌 (따로 저장하는 데이터 없음) */
+const BOOK_DATE = /^\s*(?:\d{2}|\d{4})[.\-\/]\s?\d{1,2}[.\-\/]\s?\d{1,2}\.?\s+/;
+const BOOK_DATE_ONLY = /^\s*(?:\d{2}|\d{4})[.\-\/]\s?\d{1,2}[.\-\/]\s?\d{1,2}\.?\s*$/;
+const BOOK_TAG = /^[ \t]*《([^》\n]{1,80})》[ \t]*(?:\r?\n|$)/;
+const bookNorm = (e) => e.replace(/[《》]/g, "").replace(/\s+/g, " ").trim();
+const bookKey = (e) => BOOK_DATE_ONLY.test(e) ? "" : bookNorm(e.replace(BOOK_DATE, "").replace(/\s+\d{1,3}\s*$/, ""));
+const bookQ = (e) => encodeURIComponent(e);
+function bookTag(e) {
+  if (typeof e !== "string") return null;
+  const t = BOOK_TAG.exec(e), n = t ? bookNorm(t[1]) : "";
+  return n ? { title: n, body: e.slice(t[0].length).trim() } : null;
+}
+function bookGroups() {
+  const e = /* @__PURE__ */ new Map(), t = (n) => { const [o, a, s] = n.split("-").map(Number); return o * 1e4 + a * 100 + s; };
+  for (const n in R) {
+    if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(n)) continue;
+    const o = bookTag(R[n]);
+    o && (e.get(o.title) || e.set(o.title, []).get(o.title)).push({ d: n, body: o.body });
+  }
+  return e.forEach((n) => n.sort((o, a) => t(a.d) - t(o.d))), e;
+}
+var bookOpen = !1, bookExp = /* @__PURE__ */ new Set(), bookDoing = -1;
+const bookDate = (e) => { const [t, n, o] = e.split("-"); return `${t.slice(2)}.${n}.${o}`; };
+function bookLines() {
+  return (T[2] || "").split("\n").map((e, t) => {
+    const n = BOOK_DATE.exec(e);
+    let o = 0, a = -1;
+    if (n) { const s = n[0].match(/\d+/g).map(Number); o = s[0] < 100 ? 2e3 + s[0] : s[0], a = o * 1e4 + s[1] * 100 + s[2]; }
+    return { i: t, line: e, key: bookKey(e), done: !!n, y: o, v: a };
+  }).filter((e) => e.key);
+}
+function bookEntries(e) {
+  return !e || !e.length ? `<div class="book-none">아직 이 책으로 쓴 독서기록이 없어요.<br>일기에서 ＋📚 독서 기록을 열면, 입력칸 아래에서 이 책을 고를 수 있어요.</div>` : e.map((t) => `<div class="book-entry"><div class="book-date">${bookDate(t.d)}<button type="button" class="book-go" data-d="${bookQ(t.d)}">일기에서 보기</button></div><div class="book-body">${t.body ? F(t.body) : '<span style="color:#aaa">(글 없음)</span>'}</div></div>`).join("");
+}
+function bookToday() {
+  const e = /* @__PURE__ */ new Date();
+  return `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`;
+}
+function bookRow(e, t, n, o) {
+  const a = bookExp.has(e), s = o && !o.done;
+  return `<div class="book-row${a ? " open" : ""}" data-k="${bookQ(e)}"${o ? ` data-i="${o.i}" data-l="${bookQ(o.line)}"` : ""}><div class="book-top"><button type="button" class="book-line"><span class="book-plus">${a ? "−" : "＋"}</span><span class="book-text">${F(t)}</span>${n && n.length ? `<span class="book-count">${n.length}</span>` : ""}</button>${s ? '<button type="button" class="book-fin">✔ 완료</button>' : ""}</div>${s && o.i === bookDoing ? `<div class="book-done"><span>다 읽은 날짜</span><input type="date" value="${bookToday()}"><button type="button" class="hbtn teal book-done-ok">완료</button><button type="button" class="hbtn gray book-done-no">취소</button></div>` : ""}<div class="book-entries">${a ? bookEntries(n) + (o && o.done ? '<button type="button" class="book-undo">↩ 읽는 중으로 되돌리기</button>' : "") : ""}</div></div>`;
+}
+function renderBooks() {
+  const e = document.getElementById("book-list"), t = document.getElementById("book-overlay"), n = bookGroups(), o = bookLines(), a = o.filter((c) => !c.done), s = o.filter((c) => c.done), l = new Set(o.map((c) => c.key)), i = (/* @__PURE__ */ new Date()).getFullYear(), u = {};
+  s.forEach((c) => u[c.y] = (u[c.y] || 0) + 1);
+  const d = Object.keys(u).map(Number).sort((c, r) => r - c), f = d.filter((c) => c !== i);
+  let r = "";
+  d.length && (r += `<div class="book-sum">올해(${i}년) ${u[i] || 0}권 읽었어요${f.length ? `<small>${f.map((c) => `${c}년 ${u[c]}권`).join(" · ")}</small>` : ""}</div>`), o.length && (r += `<div class="book-sub">📖 읽는 중 (${a.length})</div>` + (a.length ? a.map((c) => bookRow(c.key, c.line.trim(), n.get(c.key), c)).join("") : '<div class="book-none">읽는 중인 책이 없어요. 메모 2에 책 제목만 한 줄 적으면 여기에 나와요.</div>'), s.length && (r += `<div class="book-sub">✅ 다 읽은 책 (${s.length})</div>` + s.map((c) => bookRow(c.key, c.line.trim(), n.get(c.key), c)).join("")));
+  const m = [...n.keys()].filter((c) => !l.has(c));
+  m.length && (r += `<div class="book-sub">메모 2에 없는 책 (제목을 바꾸거나 지운 경우)</div>` + m.map((c) => bookRow(c, c, n.get(c), null)).join("")), r || (r = `<div class="book-none">메모 2에 읽는 책 제목을 한 줄에 하나씩 적어 두세요.<br>예) 환율의 대전환</div>`);
+  const y = t.scrollTop;
+  setHTML(e, r), t.scrollTop = y;
+}
+function bookSetLine(e, t, n, o) {
+  const a = document.getElementById("memo-edit-2");
+  if (!ee || a.readOnly) {
+    w("⏳ 최신 내용을 확인한 뒤에 할 수 있어요", 2500);
+    return;
+  }
+  const s = (T[2] || "").split("\n");
+  if (s[e] !== t) {
+    w("메모가 바뀌었어요. 다시 눌러 주세요", 2500), bookDoing = -1, renderBooks();
+    return;
+  }
+  s[e] = n(s[e]), a.value = s.join("\n"), a.dispatchEvent(new Event("input")), bookDoing = -1, renderBooks(), w(o, 3e3);
+}
+document.getElementById("book-list").addEventListener("click", (e) => {
+  const t = e.target, n = t.closest(".book-row"), o = t.closest(".book-go");
+  if (o) {
+    goToDate(decodeURIComponent(o.dataset.d));
+    return;
+  }
+  if (!n) return;
+  if (t.closest(".book-fin")) {
+    const a = +n.dataset.i;
+    bookDoing = bookDoing === a ? -1 : a, renderBooks();
+    return;
+  }
+  if (t.closest(".book-done-no")) {
+    bookDoing = -1, renderBooks();
+    return;
+  }
+  if (t.closest(".book-done-ok")) {
+    const a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(n.querySelector(".book-done input").value);
+    if (!a) {
+      w("날짜를 골라 주세요", 2e3);
+      return;
+    }
+    const s = `${+a[1] % 100}.${+a[2]}.${+a[3]} `;
+    bookSetLine(+n.dataset.i, decodeURIComponent(n.dataset.l), (l) => s + l.trim(), "✅ 완료! 독서기록 목록에서는 이제 안 나와요");
+    return;
+  }
+  if (t.closest(".book-undo")) {
+    bookSetLine(+n.dataset.i, decodeURIComponent(n.dataset.l), (a) => a.replace(BOOK_DATE, ""), "읽는 중으로 되돌렸어요");
+    return;
+  }
+  if (!t.closest(".book-line")) return;
+  const a = decodeURIComponent(n.dataset.k);
+  bookExp.has(a) ? bookExp.delete(a) : bookExp.add(a), renderBooks();
+});
+function closeBooks() {
+  if (!bookOpen) return;
+  bookOpen = !1, document.getElementById("book-overlay").style.display = "none", document.getElementById("book-chip").classList.remove("open"), U(2);
+}
+function openBooks() {
+  closeSecretOverlay(2), bookOpen = !0, document.getElementById("book-overlay").style.display = "flex", document.getElementById("book-chip").classList.add("open"), document.getElementById("memo-label-2").classList.remove("on"), renderBooks();
+}
+window.closeBooks = closeBooks;
+window.toggleBooks = function() {
+  bookOpen ? closeBooks() : openBooks();
+};
+function bookTitles() {
+  const e = /* @__PURE__ */ new Set(), t = [];
+  return bookLines().forEach((n) => {
+    n.done || e.has(n.key) || (e.add(n.key), t.push(n.key));
+  }), t;
+}
+function buildBookPicker(e) {
+  const t = document.createElement("div");
+  t.className = "book-picker", t.addEventListener("mousedown", (a) => a.preventDefault());
+  const n = bookTitles(), c = bookTag(e.value);
+  if (c && !n.includes(c.title) && n.unshift(c.title), !n.length) return t.innerHTML = '<span class="bp-label">읽는 중인 책이 없어요 · 메모 2에 책 제목을 적어 두면 여기서 고를 수 있어요</span>', t.addEventListener("click", (a) => a.stopPropagation()), t;
+  t.innerHTML = '<span class="bp-label">📖 책</span>' + n.map((a) => `<button type="button" class="book-pick" data-k="${bookQ(a)}">${F(a)}</button>`).join("");
+  const o = () => {
+    const a = bookTag(e.value);
+    t.querySelectorAll(".book-pick").forEach((s) => s.classList.toggle("on", !!a && decodeURIComponent(s.dataset.k) === a.title));
+  };
+  return t.addEventListener("click", (a) => {
+    a.stopPropagation();
+    const s = a.target.closest(".book-pick");
+    if (!s || !e.isConnected) return;
+    const l = decodeURIComponent(s.dataset.k), i = BOOK_TAG.exec(e.value), u = i ? bookNorm(i[1]) : null, c2 = i ? e.value.slice(i[0].length) : e.value, d = u === l;
+    e.value = d ? c2 : `《${l}》
+${c2}`;
+    const r = d ? 0 : l.length + 3;
+    e.setSelectionRange(r, r), e.dispatchEvent(new Event("input")), e.focus(), o();
+  }), e.addEventListener("input", o), o(), t;
+}
 function Mn() {
   const e = () => I.diary && I.reading && I.calendar && I.deletedCal, t = () => {
     if (!Me) {
@@ -1042,7 +1183,7 @@ function Mn() {
   }, (a) => {
     G(a), readFailed(a), I.diary = !0, o();
   }), V(h(g, "reading_data"), (a) => {
-    R = a.exists() ? a.val() : {}, I.reading = !0, markLive("reading"), o();
+    R = a.exists() ? a.val() : {}, I.reading = !0, markLive("reading"), bookOpen && renderBooks(), o();
   }, (a) => {
     G(a), readFailed(a), I.reading = !0, o();
   }), V(h(g, "calendar_data"), (a) => {
@@ -1253,13 +1394,15 @@ window.openSection = function(e, t, n, o) {
   const a = e.querySelector(".cell-text"), s = t === "reading" ? R[n] || "" : K[n] || "", l = On(o, a, s);
   a && (a.style.display = "none");
   const i = document.createElement("textarea");
-  i.className = "cell-textarea", i.value = s, i.setAttribute("spellcheck", "false"), i.onclick = (c) => c.stopPropagation(), i.placeholder = t === "reading" ? "📚 읽은 도서 감상평 기록..." : "오늘의 일기 기록 중...", t === "reading" && (i.style.backgroundColor = "#fdfdfd"), e.appendChild(i), i.focus();
+  i.className = "cell-textarea", i.value = s, i.setAttribute("spellcheck", "false"), i.onclick = (c) => c.stopPropagation(), i.placeholder = t === "reading" ? "📚 읽은 도서 감상평 기록..." : "오늘의 일기 기록 중...", t === "reading" && (i.style.backgroundColor = "#fdfdfd"), e.appendChild(i);
+  const pk = t === "reading" ? buildBookPicker(i) : null;
+  pk && e.appendChild(pk), i.focus();
   const u = () => {
     i.style.height = "auto", i.style.height = i.scrollHeight + "px";
   };
   i.oninput = () => {
     u(), clearTimeout(Ie), Ie = setTimeout($e, 1500);
-  }, u(), M = { sectionEl: e, ta: i, span: a, type: t, key: n }, i.onblur = () => closeEditor(), l >= 0 && setTimeout(() => {
+  }, u(), M = { sectionEl: e, ta: i, span: a, type: t, key: n, picker: pk }, i.onblur = () => closeEditor(), l >= 0 && setTimeout(() => {
     i.setSelectionRange(l, l);
   }, 10);
 };
@@ -1283,7 +1426,7 @@ window.closeEditor = function() {
     const s = e.closest("td");
     setTimeout(() => s.classList.remove("editing"), 600);
   }
-  n && (n.style.display = "block"), t.onblur = null, t.remove(), M = null, !document.getElementById("search-input").value.trim() && !B ? ge(e.closest("td"), "", fe, Be()) : P(!1, _, !0);
+  n && (n.style.display = "block"), t.onblur = null, t.remove(), M.picker && M.picker.remove(), M = null, !document.getElementById("search-input").value.trim() && !B ? ge(e.closest("td"), "", fe, Be()) : P(!1, _, !0);
 };
 let _ = "memo", me = null;
 document.getElementById("btn-search-memo").onclick = () => {
@@ -1349,7 +1492,7 @@ function Rn(e) {
   }), n && typeof ct == "function" && ct(e);
 }
 function Te(e, t) {
-  secretQuery = t === "memo" ? e : "";
+  t === "memo" && e && closeBooks(), bookOpen && renderBooks(), secretQuery = t === "memo" ? e : "";
   [1, 2].forEach((n) => {
     secretBySearch[n] && !secretQuery ? hideSecretOverlayQuietly(n) : (U(n), L[n].open >= 0 && showSecretFind(n));
     const o = document.getElementById(`memo-disp-${n}`), a = document.getElementById(`memo-container-${n}`), s = T[n] || "";
@@ -1649,270 +1792,7 @@ const Xn = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
 await Promise.resolve().then(() => Xn);
 
 </script>
-</head>
-<body>
-
-<script>
-  if ('scrollRestoration' in history) {
-    history.scrollRestoration = 'manual';
-  }
-
-  (function(){
-    let pinInput = '';
-    window.addEventListener('DOMContentLoaded', () => {
-      if (localStorage.getItem('diary_auto_login') === 'true') {
-        document.getElementById('lock-screen').classList.add('hidden');
-        document.getElementById('app').classList.add('visible');
-        if (window.startFirebaseApp) window.startFirebaseApp();
-        else window.isUnlocked = true;
-        return;
-      }
-
-      document.getElementById('numpad').onclick = (e) => {
-        const btn = e.target;
-        if (!btn.classList.contains('num-btn') || btn.style.visibility === 'hidden') return;
-        if (btn.classList.contains('del-btn')) pinInput = pinInput.slice(0,-1);
-        else if (pinInput.length < 4) pinInput += btn.dataset.n;
-        document.querySelectorAll('#pin-dots .pin-dot').forEach((d,i) => d.classList.toggle('filled', i < pinInput.length));
-        if (pinInput.length === 4) {
-          if (pinInput === (localStorage.getItem('diary_pw') || '0000')) {
-            if (document.getElementById('auto-login-check').checked) {
-              localStorage.setItem('diary_auto_login', 'true');
-            } else {
-              localStorage.removeItem('diary_auto_login');
-            }
-            document.getElementById('lock-screen').classList.add('hidden');
-            document.getElementById('app').classList.add('visible');
-            if (window.startFirebaseApp) window.startFirebaseApp();
-            else window.isUnlocked = true;
-          } else {
-            document.getElementById('lock-error').classList.add('show');
-            setTimeout(() => {
-              pinInput = '';
-              document.querySelectorAll('#pin-dots .pin-dot').forEach(d => d.classList.remove('filled'));
-              document.getElementById('lock-error').classList.remove('show');
-            }, 500);
-          }
-        }
-      };
-    });
-  })();
-</script>
-
-<div id="lock-screen">
-  <div class="lock-icon">📓</div>
-  <div class="lock-subtitle">비밀번호를 입력하세요</div>
-  <div class="pin-dots" id="pin-dots">
-    <div class="pin-dot"></div><div class="pin-dot"></div>
-    <div class="pin-dot"></div><div class="pin-dot"></div>
-  </div>
-  <div class="lock-error" id="lock-error">비밀번호가 틀렸습니다</div>
-  <label style="color:#aaa; font-size:14px; display:flex; align-items:center; gap:6px; margin-bottom:10px;"><input type="checkbox" id="auto-login-check" style="width:16px; height:16px;"> 자동 로그인</label>
-  <div class="numpad" id="numpad">
-    <button class="num-btn" data-n="1">1</button><button class="num-btn" data-n="2">2</button><button class="num-btn" data-n="3">3</button>
-    <button class="num-btn" data-n="4">4</button><button class="num-btn" data-n="5">5</button><button class="num-btn" data-n="6">6</button>
-    <button class="num-btn" data-n="7">7</button><button class="num-btn" data-n="8">8</button><button class="num-btn" data-n="9">9</button>
-    <button class="num-btn" style="visibility:hidden"></button>
-    <button class="num-btn" data-n="0">0</button>
-    <button class="num-btn del-btn">⌫</button>
-  </div>
-</div>
-
-<div id="app">
-  <div id="header">
-    <div id="header-top">
-      <div id="header-main-row">
-        <div id="app-title">📓</div>
-        <div class="memo-row">
-
-          <div class="memo-wrap">
-            <div class="memo-label-row"><div class="memo-label on" id="memo-label-1" title="메모 보기" onclick="closeSecretOverlay(1)">메모 1</div><div class="secret-chips" id="secret-chips-1"></div></div>
-            <div class="memo-container" id="memo-container-1">
-              <div class="memo-box memo-disp" id="memo-disp-1"></div>
-              <textarea class="memo-box memo-edit" id="memo-edit-1" placeholder="메모 1..." spellcheck="false"></textarea>
-              <div class="secret-overlay" id="secret-overlay-1">
-                <div class="secret-head">
-                  <input class="secret-title-input" id="secret-title-input-1" maxlength="20" placeholder="메뉴 이름" spellcheck="false">
-                  <button class="hbtn blue" title="커서가 있는 줄(또는 선택한 부분) 복사" onmousedown="event.preventDefault()" onclick="copySecretLine(1)">📋</button>
-                  <button class="hbtn red" onclick="deleteSecretMenu(1)">🗑️</button>
-                  <button class="hbtn gray" onclick="closeSecretOverlay(1)">✕</button>
-                </div>
-                <textarea class="secret-text" id="secret-text-1" placeholder="여기에 자유롭게 적으세요&#10;예) 신한 1234-5678-9012-3456" spellcheck="false"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <div class="memo-wrap">
-            <div class="memo-label-row"><div class="memo-label on" id="memo-label-2" title="메모 보기" onclick="closeSecretOverlay(2)">메모 2</div><div class="secret-chips" id="secret-chips-2"></div></div>
-            <div class="memo-container" id="memo-container-2">
-              <div class="memo-box memo-disp" id="memo-disp-2"></div>
-              <textarea class="memo-box memo-edit" id="memo-edit-2" placeholder="메모 2..." spellcheck="false"></textarea>
-              <div class="secret-overlay" id="secret-overlay-2">
-                <div class="secret-head">
-                  <input class="secret-title-input" id="secret-title-input-2" maxlength="20" placeholder="메뉴 이름" spellcheck="false">
-                  <button class="hbtn blue" title="커서가 있는 줄(또는 선택한 부분) 복사" onmousedown="event.preventDefault()" onclick="copySecretLine(2)">📋</button>
-                  <button class="hbtn red" onclick="deleteSecretMenu(2)">🗑️</button>
-                  <button class="hbtn gray" onclick="closeSecretOverlay(2)">✕</button>
-                </div>
-                <textarea class="secret-text" id="secret-text-2" placeholder="여기에 자유롭게 적으세요&#10;예) 신한 1234-5678-9012-3456" spellcheck="false"></textarea>
-              </div>
-            </div>
-          </div>
-
-        </div>
-        <div class="header-btns">
-          <div class="font-controls desktop-only">
-            <div class="fc-row">
-              <span class="fc-label">📝 메모 글씨</span>
-              <div>
-                <button class="hbtn gray" onclick="changeFontSize('memo', -2)">A-</button>
-                <button class="hbtn gray" onclick="changeFontSize('memo', 2)">A+</button>
-              </div>
-            </div>
-            <div class="fc-row">
-              <span class="fc-label">📖 일기 글씨</span>
-              <div>
-                <button class="hbtn gray" onclick="changeFontSize('diary', -2)">A-</button>
-                <button class="hbtn gray" onclick="changeFontSize('diary', 2)">A+</button>
-              </div>
-            </div>
-          </div>
-
-          <button class="hbtn teal" id="btn-reading-mode">📚 독서 기록 모아보기</button>
-          <button class="hbtn red" id="btn-sync-calendar">📅 캘린더 연동</button>
-          <button class="hbtn purple" id="btn-toggle-years">📅 전체 연도 보기</button>
-          <button class="hbtn gray" id="btn-lock-app" onclick="lockApp()">🔒 앱 잠금</button>
-
-          <div class="dropdown-wrapper" id="app-manage-wrapper">
-            <button class="hbtn dark-gray" style="width:100%" onclick="toggleAppMenu(event)">⚙️ 앱 관리 ▼</button>
-            <div class="dropdown-content" id="app-manage-menu">
-              <button class="hbtn dark-gray" id="btn-clean-calendar">🧹 캘린더 지우기</button>
-              <button class="hbtn green" id="btn-export">📥 엑셀 저장</button>
-              <button class="hbtn blue" id="btn-import-trigger">📤 엑셀 불러오기</button>
-              <button class="hbtn gold" id="btn-open-pw">🔑 패스워드 변경</button>
-              <button class="hbtn red" id="btn-logout" onclick="lockApp()">🔓 로그아웃</button>
-              <button class="hbtn dark-gray" id="btn-google-logout" onclick="googleLogout()">🚪 구글 계정 로그아웃</button>
-            </div>
-          </div>
-
-          <button class="hbtn blue mobile-only" id="btn-memo-switch" onclick="toggleMobileMemo()">📝 메모 2 보기</button>
-          <div class="quick-row mobile-only">
-            <button class="hbtn green" onclick="quickPhoto()">📷 사진 올리기</button>
-          </div>
-
-          <div class="side-search-block">
-            <input type="text" id="search-input" class="side-search-input" placeholder="검색어 입력... (엔터시 다음)">
-            <div style="display:flex; gap:6px; width:100%;">
-              <button class="hbtn search-btn" id="btn-search-memo" style="flex:1;">🔍 메모 검색</button>
-              <button class="hbtn search-btn" id="btn-search-diary" style="flex:1;">🔍 일기 검색</button>
-            </div>
-          </div>
-          <button class="hbtn orange" onclick="goToToday()" id="btn-today">🎯 오늘 일기 쓰기</button>
-        </div>
-      </div>
-      <input type="file" id="excel-file-input" accept=".xlsx,.xls" style="display:none">
-    </div>
-  </div>
-  <div id="year-bar">
-    <button id="yb-prev"></button>
-    <button id="yb-cur"></button>
-    <button id="yb-next"></button>
-  </div>
-  <div id="table-wrap">
-    <table id="diary-table">
-      <thead id="table-head"></thead>
-      <tbody id="table-body"></tbody>
-    </table>
-  </div>
-</div>
-
-<div id="confirm-modal" class="modal-overlay">
-  <div class="modal-box">
-    <div class="modal-icon">⚠️</div>
-    <div class="modal-title">기존 데이터를 덮어쓸까요?</div>
-    <div class="modal-desc">엑셀 파일을 불러오면 <strong>현재 저장된 모든 내용이<br>파일 내용으로 교체</strong>됩니다.<br>(덮어쓰기 전 현재 데이터는 자동으로 백업 파일로 내려받습니다)</div>
-    <div class="modal-file-name" id="modal-file-name"></div>
-    <div class="modal-btns">
-      <button class="modal-btn cancel" id="btn-import-cancel">취소</button>
-      <button class="modal-btn primary" id="btn-import-confirm">불러오기</button>
-    </div>
-  </div>
-</div>
-
-<div id="pw-modal" class="modal-overlay">
-  <div class="modal-box">
-    <div class="modal-icon">🔑</div>
-    <div class="modal-title">비밀번호 변경</div>
-    <div class="pw-step-label"><span id="pws-1" class="on">① 현재</span><span id="pws-2">② 새 비밀번호</span><span id="pws-3">③ 확인</span></div>
-    <div class="step active" id="pw-step-1">
-      <div class="modal-desc" style="margin-bottom:12px;">현재 비밀번호를 입력하세요</div>
-      <div class="pw-pin-dots" id="pw-dots-1"><div class="pw-pin-dot"></div><div class="pw-pin-dot"></div><div class="pw-pin-dot"></div><div class="pw-pin-dot"></div></div>
-      <div class="pw-error" id="pw-err-1">비밀번호가 틀렸습니다</div>
-    </div>
-    <div class="step" id="pw-step-2">
-      <div class="modal-desc" style="margin-bottom:12px;">새 비밀번호 4자리를 입력하세요</div>
-      <div class="pw-pin-dots" id="pw-dots-2"><div class="pw-pin-dot"></div><div class="pw-pin-dot"></div><div class="pw-pin-dot"></div><div class="pw-pin-dot"></div></div>
-      <div class="pw-error" id="pw-err-2"></div>
-    </div>
-    <div class="step" id="pw-step-3">
-      <div class="modal-desc" style="margin-bottom:12px;">새 비밀번호를 한 번 더 입력하세요</div>
-      <div class="pw-pin-dots" id="pw-dots-3"><div class="pw-pin-dot"></div><div class="pw-pin-dot"></div><div class="pw-pin-dot"></div><div class="pw-pin-dot"></div></div>
-      <div class="pw-error" id="pw-err-3">비밀번호가 일치하지 않습니다</div>
-    </div>
-    <div class="pw-numpad" id="pw-numpad">
-      <button class="pw-num-btn" data-n="1">1</button><button class="pw-num-btn" data-n="2">2</button><button class="pw-num-btn" data-n="3">3</button>
-      <button class="pw-num-btn" data-n="4">4</button><button class="pw-num-btn" data-n="5">5</button><button class="pw-num-btn" data-n="6">6</button>
-      <button class="pw-num-btn" data-n="7">7</button><button class="pw-num-btn" data-n="8">8</button><button class="pw-num-btn" data-n="9">9</button>
-      <button class="pw-num-btn" style="visibility:hidden"></button>
-      <button class="pw-num-btn" data-n="0">0</button>
-      <button class="pw-num-btn del">⌫</button>
-    </div>
-    <div class="modal-btns"><button class="modal-btn cancel" id="btn-close-pw">취소</button></div>
-  </div>
-</div>
-
-<div id="login-overlay">
-  <div style="font-size:40px">📓</div>
-  <div id="login-msg" style="font-size:14px; color:#aaa;">Google 계정으로 로그인하세요</div>
-  <button class="hbtn blue" id="btn-google-login" style="padding:14px 26px; font-size:15px;">Google로 로그인</button>
-</div>
-
-<input type="file" id="photo-input" accept="image/*" style="display:none">
-<div id="photo-viewer" onclick="closePhotoViewer()">
-  <div id="pv-date"></div>
-  <img id="pv-img" alt="" onclick="event.stopPropagation()">
-  <div id="pv-bar" onclick="event.stopPropagation()">
-    <button class="hbtn gray" onclick="replacePhoto()">🔄 바꾸기</button>
-    <button class="hbtn red" onclick="deletePhoto()">🗑️ 삭제</button>
-    <button class="hbtn blue" onclick="closePhotoViewer()">✕ 닫기</button>
-  </div>
-</div>
-
-<div id="toast">저장되었습니다 ✓</div>
-<div id="undo-toast"><span id="undo-msg"></span><button id="undo-btn">되돌리기</button></div>
-
-<input type="file" id="quick-photo-input" accept="image/*" style="display:none">
-<div id="photo-sheet" class="sheet-overlay" onclick="if (event.target === this) closePhotoSheet()">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ps-title">
-    <div class="sheet-head"><div class="sheet-title" id="ps-title">📷 어느 날에 넣을까요?</div><button class="hbtn gray sheet-x" onclick="closePhotoSheet()" aria-label="닫기">✕</button></div>
-    <img id="ps-img" alt="고른 사진 미리보기">
-    <label class="ps-label" for="ps-date">날짜</label>
-    <input type="date" id="ps-date">
-    <div class="ps-note" id="ps-note"></div>
-    <div class="ps-warn" id="ps-warn" role="alert"></div>
-    <div class="modal-btns"><button class="modal-btn cancel" onclick="closePhotoSheet()">취소</button><button class="modal-btn primary" id="ps-save">이 날에 넣기</button></div>
-  </div>
-</div>
-
-<div id="conflict-modal" class="modal-overlay">
-  <div class="modal-box">
-    <div class="modal-icon">🔀</div>
-    <div class="modal-title" id="conflict-title"></div>
-    <div class="modal-desc">다른 기기에서 먼저 바뀌어서 자동으로 합치지 못했어요.<br>아래 글을 복사해서 필요한 곳에 붙여 넣어 주세요.</div>
-    <textarea id="conflict-text" readonly></textarea>
-    <div class="modal-btns"><button class="modal-btn cancel" id="btn-conflict-close">닫기</button><button class="modal-btn primary" id="btn-conflict-copy">📋 복사</button></div>
-  </div>
-</div>
-
-</body>
-</html>
+<style id="books-css">
+.secret-chip.books{border-color:#00796b;color:#00796b}
+.secret-chip.books.open{background:#00796b;border-color:#00796b;color:#fff}
+.book-overlay{display:none;fle
