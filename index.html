@@ -26,6 +26,47 @@
 #sync-badge{position:fixed;bottom:calc(68px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9000;pointer-events:none;white-space:nowrap;background:rgba(17,17,17,.86);color:#fff;font-size:12px;padding:6px 12px;border-radius:20px}
 #update-bar{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9000;white-space:nowrap;background:#1a5fa8;color:#fff;border:0;font-size:14px;font-weight:700;padding:12px 18px;border-radius:24px;box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:pointer}
 </style>
+<script>
+/* 안전망: 앱이 시작되지 않으면 화면 아래에 안내와 '캐시 지우고 다시 열기' 버튼을 띄움 */
+(function () {
+  var errs = [];
+  function note(m) { try { errs.push(String(m).slice(0, 140)); } catch (_) {} }
+  window.addEventListener("error", function (e) {
+    var t = e && e.target;
+    if (t && t !== window && (t.src || t.href)) note("불러오지 못함: " + String(t.src || t.href).split("/").slice(-2).join("/"));
+    else note((e && e.message || "오류") + (e && e.lineno ? " (줄 " + e.lineno + ")" : ""));
+  }, true);
+  window.addEventListener("unhandledrejection", function (e) { note("약속 오류: " + (e && e.reason && e.reason.message || e && e.reason)); });
+  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(r, ms); })]); }
+  window.diaryRescue = function () {
+    var jobs = [];
+    try { jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (_) {}
+    try { jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (_) {}
+    return withTimeout(Promise.all(jobs).catch(function () {}), 4000).then(function () {
+      location.replace(location.pathname + "?r=" + Date.now());
+    });
+  };
+  var box = null;
+  function show() {
+    if (box || !document.body) return;
+    box = document.createElement("div");
+    box.id = "diary-guard";
+    box.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#222;color:#fff;border-radius:12px;padding:12px 14px;font:14px/1.45 sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)";
+    var last = errs.length ? "<div style='margin-top:6px;font-size:12px;color:#ffb4a8;word-break:break-all'>" + String(errs[errs.length - 1]).replace(/[<>&]/g, "") + "</div>" : "";
+    box.innerHTML = "<div style='font-weight:700'>⚠️ 앱이 아직 시작되지 않았어요</div><div style='margin-top:4px;color:#ddd'>인터넷 연결을 확인하고, 계속 안 되면 아래 버튼을 눌러 주세요. 일기 내용은 지워지지 않아요.</div>" + last +
+      "<div style='margin-top:10px;display:flex;gap:8px'><button id='diary-guard-fix' style='flex:1;padding:10px;border:0;border-radius:8px;background:#4da3ff;color:#000;font-weight:700;font-size:14px'>🔄 캐시 지우고 다시 열기</button><button id='diary-guard-x' style='padding:10px 14px;border:0;border-radius:8px;background:#555;color:#fff;font-size:14px'>닫기</button></div>";
+    document.body.appendChild(box);
+    document.getElementById("diary-guard-fix").onclick = function () { this.textContent = "정리하는 중…"; window.diaryRescue(); };
+    document.getElementById("diary-guard-x").onclick = function () { box.style.display = "none"; };
+  }
+  function check() {
+    if (window.__diaryReady) { if (box) box.style.display = "none"; return; }
+    show();
+    setTimeout(check, 1500);
+  }
+  setTimeout(check, 8000);
+})();
+</script>
 <script type="module">
 import { initializeApp as At } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getDatabase as Yt, ref as Ft, child as Xt, endAt as jt, get as qt, onValue as Ht, orderByKey as Nt, query as Ut, runTransaction as Wt, set as zt, startAt as Kt } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
@@ -484,7 +525,7 @@ function hideSecretOverlayQuietly(e) {
   t.open >= 0 && (J(e), t.timer && A(e)), t.open = -1, secretBySearch[e] = !1, hideSecretFind(e), C(e, "overlay").style.display = "none", U(e);
 }
 function openSecretBySearch(e, t) {
-  e === 2 && closeBooks();
+  e === 2 && (recOpen = !1);
   const n = L[e];
   n.open !== t && (n.open >= 0 && (J(e), n.timer && A(e)), n.open = t, secretBySearch[e] = !0, C(e, "overlay").style.display = "flex", We(e), U(e)), showSecretFind(e);
 }
@@ -492,9 +533,9 @@ function U(e) {
   const t = L[e];
   setHTML(C(e, "chips"), t.menus.map(
     (o, a) => `<button class="secret-chip${a === t.open ? " open" : ""}${secretHit(o) ? " hit" : ""}" onclick="openSecretMenu(${e},${a})">${F(o.t)}</button>`
-  ).join("") + `<button class="secret-chip add" onclick="addSecretMenu(${e})">＋</button>`);
+  ).join("") + (e === 2 ? recChipHTML() : "") + `<button class="secret-chip add" onclick="addSecretMenu(${e})">＋</button>`);
   const n = document.getElementById(`memo-label-${e}`);
-  n && n.classList.toggle("on", t.open < 0);
+  n && n.classList.toggle("on", t.open < 0), e === 2 && safeBooks();
 }
 function We(e) {
   const t = L[e], n = t.menus[t.open];
@@ -565,7 +606,7 @@ function J(e) {
   n && !(secCached && !ne) && (n.x = C(e, "text").value);
 }
 window.openSecretMenu = function(e, t) {
-  e === 2 && closeBooks();
+  e === 2 && (recOpen = !1);
   const n = L[e];
   if (n.open === t) {
     closeSecretOverlay(e);
@@ -1025,7 +1066,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
     t.data === "diary-updated" && showUpdateBar();
   }), e.startMessages(), e.register("./sw.js").then(() => e.ready).then((t) => t.active && t.active.postMessage("diary-hello")).catch((t) => console.warn(t));
 }
-/* ── 책별 독서기록: 메모 2의 책 제목 ↔ 매일 쓰는 독서기록 ──
+/* ── 메모 2 = 독서 목록 (책 제목 ↔ 매일 쓰는 독서기록) ──
    독서기록 첫 줄에 《책 제목》이 있으면 그 책의 기록으로 모아 보여 줌 (따로 저장하는 데이터 없음) */
 const BOOK_DATE = /^\s*(?:\d{2}|\d{4})[.\-\/]\s?\d{1,2}[.\-\/]\s?\d{1,2}\.?\s+/;
 const BOOK_DATE_ONLY = /^\s*(?:\d{2}|\d{4})[.\-\/]\s?\d{1,2}[.\-\/]\s?\d{1,2}\.?\s*$/;
@@ -1047,7 +1088,8 @@ function bookGroups() {
   }
   return e.forEach((n) => n.sort((o, a) => t(a.d) - t(o.d))), e;
 }
-var bookOpen = !1, bookExp = /* @__PURE__ */ new Set(), bookDoing = -1;
+/* 화면 상태: bookMode 'list'(기본: 독서 목록) | 'raw'(메모 2 글 직접 고치기), recOpen(기록 칸) */
+var bookMode = "list", recOpen = !1, bookExp = /* @__PURE__ */ new Set(), recExp = null, bookDoing = -1;
 const bookDate = (e) => { const [t, n, o] = e.split("-"); return `${t.slice(2)}.${n}.${o}`; };
 function bookLines() {
   return (T[2] || "").split("\n").map((e, t) => {
@@ -1057,8 +1099,15 @@ function bookLines() {
     return { i: t, line: e, key: bookKey(e), done: !!n, y: o, v: a };
   }).filter((e) => e.key);
 }
+/* 한 줄을 날짜칸 / 제목칸 / (그 해 몇 번째 권) 으로 나눔 */
+function bookSplit(e) {
+  const t = BOOK_DATE.exec(e.line);
+  if (!t) return { date: "", title: e.line.trim(), no: "" };
+  const n = e.line.replace(BOOK_DATE, "").trim(), o = /^(.*?)\s+(\d{1,3})$/.exec(n);
+  return { date: t[0].trim().replace(/\.$/, ""), title: o ? o[1] : n, no: o ? o[2] : "" };
+}
 function bookEntries(e) {
-  return !e || !e.length ? `<div class="book-none">아직 이 책으로 쓴 독서기록이 없어요.<br>일기에서 ＋📚 독서 기록을 열면, 입력칸 아래에서 이 책을 고를 수 있어요.</div>` : e.map((t) => `<div class="book-entry"><div class="book-date">${bookDate(t.d)}<button type="button" class="book-go" data-d="${bookQ(t.d)}">일기에서 보기</button></div><div class="book-body">${t.body ? F(t.body) : '<span style="color:#aaa">(글 없음)</span>'}</div></div>`).join("");
+  return !e || !e.length ? `<div class="book-none">아직 이 책으로 쓴 독서기록이 없어요.<br>일기에서 ＋📚 독서 기록을 열면, 입력칸 아래에서 이 책을 고를 수 있어요.</div>` : e.map((t) => `<div class="book-entry"><div class="book-edate">${bookDate(t.d)}<button type="button" class="book-go" data-d="${bookQ(t.d)}">일기에서 보기</button></div><div class="book-body">${t.body ? F(t.body) : '<span style="color:#aaa">(글 없음)</span>'}</div></div>`).join("");
 }
 const bookWait = () => !ee || document.getElementById("memo-edit-2").readOnly;
 function bookToday() {
@@ -1067,18 +1116,33 @@ function bookToday() {
 }
 function bookRow(e, t, n, o) {
   const a = bookExp.has(e), s = o && !o.done;
-  return `<div class="book-row${a ? " open" : ""}" data-k="${bookQ(e)}"${o ? ` data-i="${o.i}" data-l="${bookQ(o.line)}"` : ""}><div class="book-top"><button type="button" class="book-line"><span class="book-plus">${a ? "−" : "＋"}</span><span class="book-text">${F(t)}</span>${n && n.length ? `<span class="book-count">${n.length}</span>` : ""}</button>${s ? `<button type="button" class="book-fin"${bookWait() ? " disabled" : ""}>✔ 완료</button>` : ""}</div>${s && o.i === bookDoing ? `<div class="book-done"><span>다 읽은 날짜</span><input type="date" value="${bookToday()}"><button type="button" class="hbtn teal book-done-ok"${bookWait() ? " disabled" : ""}>완료</button><button type="button" class="hbtn gray book-done-no">취소</button></div>` : ""}<div class="book-entries">${a ? bookEntries(n) + (o && o.done ? `<button type="button" class="book-undo"${bookWait() ? " disabled" : ""}>↩ 읽는 중으로 되돌리기</button>` : "") : ""}</div></div>`;
+  let l = "", i = F(t), u = "";
+  if (o && o.done) {
+    const d = bookSplit(o);
+    l = `<span class="book-dt">${F(d.date)}</span>`, i = F(d.title), d.no && (u = `<span class="book-no">${d.no}권째</span>`);
+  } else l = `<span class="book-dt ing">${o ? "읽는 중" : "—"}</span>`;
+  return `<div class="book-row${a ? " open" : ""}" data-k="${bookQ(e)}"${o ? ` data-i="${o.i}" data-l="${bookQ(o.line)}"` : ""}><div class="book-top"><button type="button" class="book-line"><span class="book-plus">${a ? "−" : "＋"}</span>${l}<span class="book-text">${i}${u}</span>${n && n.length ? `<span class="book-count">기록 ${n.length}</span>` : "<span></span>"}</button>${s ? `<button type="button" class="book-fin"${bookWait() ? " disabled" : ""}>✔ 완료</button>` : ""}</div>${s && o.i === bookDoing ? `<div class="book-done"><span>다 읽은 날짜</span><input type="date" value="${bookToday()}"><button type="button" class="hbtn teal book-done-ok"${bookWait() ? " disabled" : ""}>완료</button><button type="button" class="hbtn gray book-done-no">취소</button></div>` : ""}<div class="book-entries">${a ? bookEntries(n) + (o && o.done ? `<button type="button" class="book-undo"${bookWait() ? " disabled" : ""}>↩ 읽는 중으로 되돌리기</button>` : "") : ""}</div></div>`;
 }
 function renderBooks() {
-  const e = document.getElementById("book-list"), t = document.getElementById("book-overlay"), n = bookGroups(), o = bookLines(), a = o.filter((c) => !c.done), s = o.filter((c) => c.done), l = new Set(o.map((c) => c.key)), i = (/* @__PURE__ */ new Date()).getFullYear(), u = {};
-  s.forEach((c) => u[c.y] = (u[c.y] || 0) + 1);
-  const d = Object.keys(u).map(Number).sort((c, r) => r - c), f = d.filter((c) => c !== i);
+  const e = document.getElementById("book-list"), n = bookGroups(), o = bookLines(), a = o.filter((c) => !c.done), s = o.filter((c) => c.done), l = new Set(o.map((c) => c.key)), w8 = bookWait();
+  const ai = document.getElementById("book-add-input"), ab = document.getElementById("book-add-btn");
+  ai && (ai.disabled = w8, ai.placeholder = w8 ? "⏳ 확인 중…" : "새로 읽는 책 제목"), ab && (ab.disabled = w8);
   let r = "";
-  o.length && bookWait() && (r += '<div class="book-wait">⏳ 최신 내용을 확인하는 중이에요. 확인되면 완료·되돌리기를 쓸 수 있어요. (보기·펼치기는 지금도 돼요)</div>'), d.length && (r += `<div class="book-sum">올해(${i}년) ${u[i] || 0}권 읽었어요${f.length ? `<small>${f.map((c) => `${c}년 ${u[c]}권`).join(" · ")}</small>` : ""}</div>`), o.length && (r += `<div class="book-sub">📖 읽는 중 (${a.length})</div>` + (a.length ? a.map((c) => bookRow(c.key, c.line.trim(), n.get(c.key), c)).join("") : '<div class="book-none">읽는 중인 책이 없어요. 메모 2에 책 제목만 한 줄 적으면 여기에 나와요.</div>'), s.length && (r += `<div class="book-sub">✅ 다 읽은 책 (${s.length})</div>` + s.map((c) => bookRow(c.key, c.line.trim(), n.get(c.key), c)).join("")));
+  o.length && w8 && (r += '<div class="book-wait">⏳ 최신 내용을 확인하는 중이에요. 확인되면 책 추가·완료·되돌리기를 쓸 수 있어요. (보기·펼치기는 지금도 돼요)</div>'), o.length && (r += `<div class="book-sub">📖 읽는 중 (${a.length})</div>` + (a.length ? a.map((c) => bookRow(c.key, c.line.trim(), n.get(c.key), c)).join("") : '<div class="book-none">읽는 중인 책이 없어요. 위 칸에 책 제목을 적고 ＋ 추가를 누르세요.</div>'), s.length && (r += `<div class="book-sub">✅ 다 읽은 책 (${s.length})</div>` + s.map((c) => bookRow(c.key, c.line.trim(), n.get(c.key), c)).join("")));
   const m = [...n.keys()].filter((c) => !l.has(c));
-  m.length && (r += `<div class="book-sub">메모 2에 없는 책 (제목을 바꾸거나 지운 경우)</div>` + m.map((c) => bookRow(c, c, n.get(c), null)).join("")), r || (r = `<div class="book-none">메모 2에 읽는 책 제목을 한 줄에 하나씩 적어 두세요.<br>예) 환율의 대전환</div>`);
-  const y = t.scrollTop;
-  setHTML(e, r), t.scrollTop = y;
+  m.length && (r += `<div class="book-sub">메모 2에 없는 책 (제목을 바꾸거나 지운 경우)</div>` + m.map((c) => bookRow(c, c, n.get(c), null)).join("")), r || (r = `<div class="book-none">아직 책이 없어요.<br>위 칸에 읽기 시작한 책 제목을 적고 ＋ 추가를 누르세요.</div>`);
+  const y = e.scrollTop;
+  setHTML(e, r), e.scrollTop = y;
+}
+/* 기록 칸: 연도별 읽은 권수 + 그 해에 다 읽은 책 */
+function renderRec() {
+  const e = document.getElementById("rec-list"), o = bookLines(), a = o.filter((c) => !c.done), s = o.filter((c) => c.done), i = (/* @__PURE__ */ new Date()).getFullYear(), u = {};
+  s.forEach((c) => (u[c.y] || (u[c.y] = [])).push(c)), recExp || (recExp = /* @__PURE__ */ new Set([i]));
+  const d = Object.keys(u).map(Number).sort((c, r) => r - c);
+  let r = `<div class="rec-sum">올해(${i}년) ${(u[i] || []).length}권 읽었어요<small>${d.filter((c) => c !== i).map((c) => `${c}년 ${u[c].length}권`).join(" · ")}${d.some((c) => c !== i) ? " · " : ""}읽는 중 ${a.length}권</small></div>`;
+  d.length ? r += d.map((c) => `<div class="rec-row${recExp.has(c) ? " open" : ""}" data-y="${c}"><button type="button" class="rec-line"><span class="book-plus">${recExp.has(c) ? "−" : "＋"}</span><span class="rec-year">${c}년</span><span class="rec-n">${u[c].length}권</span></button><div class="rec-items">${recExp.has(c) ? u[c].slice().sort((x, z) => z.v - x.v || x.i - z.i).map((x) => { const k = bookSplit(x); return `<div class="rec-item"><span class="book-dt">${F(k.date)}</span><span class="rt">${F(k.title)}${k.no ? `<span class="book-no">${k.no}권째</span>` : ""}</span></div>`; }).join("") : ""}</div></div>`).join("") : r += '<div class="book-none">아직 다 읽은 책이 없어요.<br>목록에서 책의 ✔ 완료를 누르면 여기에 연도별로 모여요.</div>';
+  const y = e.scrollTop;
+  setHTML(e, r), e.scrollTop = y;
 }
 function bookSetLine(e, t, n, o) {
   const a = document.getElementById("memo-edit-2");
@@ -1093,6 +1157,26 @@ function bookSetLine(e, t, n, o) {
   }
   s[e] = n(s[e]), a.value = s.join("\n"), a.dispatchEvent(new Event("input")), bookDoing = -1, renderBooks(), w(o, 3e3);
 }
+/* 새 책 추가: 메모 2 맨 위에 제목 한 줄 */
+function bookAdd() {
+  const e = document.getElementById("book-add-input"), t = bookNorm(e.value);
+  if (!t) return;
+  const n = document.getElementById("memo-edit-2");
+  if (bookWait()) {
+    w("⏳ 최신 내용을 확인한 뒤에 할 수 있어요", 2500);
+    return;
+  }
+  if (bookLines().some((o) => o.key === bookKey(t))) {
+    w("이미 메모 2에 있는 책이에요", 2500);
+    return;
+  }
+  n.value = n.value.trim() ? t + "\n" + n.value : t, n.dispatchEvent(new Event("input")), e.value = "", renderBooks(), w("📖 읽는 중 목록에 추가했어요", 2500);
+}
+document.getElementById("book-add-btn").addEventListener("click", bookAdd);
+document.getElementById("book-add-input").addEventListener("keydown", (e) => {
+  e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && (e.preventDefault(), bookAdd());
+});
+document.getElementById("book-edit-btn").addEventListener("click", () => setBookMode("raw"));
 document.getElementById("book-list").addEventListener("click", (e) => {
   const t = e.target, n = t.closest(".book-row"), o = t.closest(".book-go");
   if (o) {
@@ -1127,23 +1211,45 @@ document.getElementById("book-list").addEventListener("click", (e) => {
   const a = decodeURIComponent(n.dataset.k);
   bookExp.has(a) ? bookExp.delete(a) : bookExp.add(a), renderBooks();
 });
-function closeBooks() {
-  if (!bookOpen) return;
-  bookOpen = !1, document.getElementById("book-overlay").style.display = "none", document.getElementById("book-chip").classList.remove("open"), U(2);
+document.getElementById("rec-list").addEventListener("click", (e) => {
+  const t = e.target.closest(".rec-line"), n = t && t.closest(".rec-row");
+  if (!n) return;
+  const o = +n.dataset.y;
+  recExp || (recExp = /* @__PURE__ */ new Set()), recExp.has(o) ? recExp.delete(o) : recExp.add(o), renderRec();
+});
+/* 어떤 칸이 보일지 한곳에서 정함: 보관함(생각·인용 등)이 열리면 목록은 숨김, 메모 검색에 걸리면 원본 글이 보임 */
+function bookRawNow() {
+  const e = document.getElementById("memo-container-2");
+  return bookMode === "raw" || !!(e && e.classList.contains("memo-match"));
 }
-function openBooks() {
-  closeSecretOverlay(2), bookOpen = !0, document.getElementById("book-overlay").style.display = "flex", document.getElementById("book-chip").classList.add("open"), document.getElementById("memo-label-2").classList.remove("on"), renderBooks();
+function applyBookView() {
+  const e = document.getElementById("book-overlay"), t = document.getElementById("rec-overlay"), n = document.getElementById("book-chip");
+  if (!e || !t) return;
+  const o = L[2] && L[2].open >= 0, a = bookRawNow(), s = !o && !a && !recOpen, l = !o && !a && recOpen;
+  e.style.display = s ? "flex" : "none", t.style.display = l ? "flex" : "none", n && (n.style.display = bookMode === "raw" && !o ? "" : "none"), s && renderBooks(), l && renderRec();
 }
 function safeBooks() {
   try {
-    bookOpen && renderBooks();
+    applyBookView();
   } catch (e) {
     console.warn(e);
   }
 }
-window.closeBooks = closeBooks;
-window.toggleBooks = function() {
-  bookOpen ? closeBooks() : openBooks();
+function recChipHTML() {
+  try {
+    return `<button class="secret-chip rec${recOpen ? " open" : ""}" onclick="toggleRec()">기록</button>`;
+  } catch (e) {
+    return "";
+  }
+}
+window.setBookMode = function(e) {
+  bookMode = e, recOpen = !1, L[2].open >= 0 ? closeSecretOverlay(2) : U(2);
+};
+window.memo2Home = function() {
+  bookMode = "list", recOpen = !1, closeSecretOverlay(2);
+};
+window.toggleRec = function() {
+  recOpen ? recOpen = !1 : (recOpen = !0, bookMode = "list", L[2].open >= 0 && closeSecretOverlay(2)), U(2);
 };
 function bookTitles() {
   const e = /* @__PURE__ */ new Set(), t = [];
@@ -1505,12 +1611,12 @@ function Rn(e) {
   }), n && typeof ct == "function" && ct(e);
 }
 function Te(e, t) {
-  t === "memo" && e && closeBooks(), safeBooks(), secretQuery = t === "memo" ? e : "";
+  secretQuery = t === "memo" ? e : "";
   [1, 2].forEach((n) => {
     secretBySearch[n] && !secretQuery ? hideSecretOverlayQuietly(n) : (U(n), L[n].open >= 0 && showSecretFind(n));
     const o = document.getElementById(`memo-disp-${n}`), a = document.getElementById(`memo-container-${n}`), s = T[n] || "";
     t === "memo" && e && s.toLowerCase().includes(e) ? (setHTML(o, Se(s, e)), a.classList.add("memo-match")) : (setHTML(o, F(s)), a.classList.remove("memo-match"));
-  });
+  }), safeBooks();
 }
 function P(e = !1, t = "memo", keepPos = !1) {
   const n = document.getElementById("search-input").value.trim().toLowerCase();
@@ -1803,43 +1909,72 @@ const Xn = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null
 }, Symbol.toStringTag, { value: "Module" }));
 await Promise.resolve().then(() => Xn);
+window.__diaryReady = true;
 
 </script>
 <style id="books-css">
 .secret-chip.books{border-color:#00796b;color:#00796b}
-.secret-chip.books.open{background:#00796b;border-color:#00796b;color:#fff}
-.book-overlay{display:none;flex-direction:column;position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;background:#fff;border:2px solid #00796b;border-radius:4px;padding:10px;overflow-y:auto}
-.book-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13px;font-weight:700;color:#00796b}
+.secret-chip.books.open,.secret-chip.rec.open{background:#00796b;border-color:#00796b;color:#fff}
+.secret-chip.rec{border-color:#00796b;color:#00796b}
+.book-overlay{display:none;flex-direction:column;position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;background:#fff;border:1.5px solid #00796b;border-radius:4px;overflow:hidden}
+.book-head{display:flex;align-items:center;gap:6px;flex:none;padding:8px 8px 4px;font-size:13px;font-weight:700;color:#00796b}
 .book-head .sp{flex:1}
-.book-row{border-bottom:1px solid #eee}
-.book-top{display:flex;align-items:center;gap:6px}
-.book-fin{flex:none;border:1.5px solid #00796b;background:#fff;color:#00796b;border-radius:12px;padding:5px 11px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.book-sum{background:#e0f2f1;color:#004d40;border-radius:6px;padding:8px 10px;font-size:13px;font-weight:700;margin:2px 0 4px}
-.book-sum small{display:block;font-weight:400;font-size:11px;color:#2e7d6f;margin-top:2px}
+.book-add{display:flex;gap:6px;align-items:center;flex:none;flex-wrap:wrap;padding:8px 8px 6px}
+.book-add input{flex:1;min-width:130px;font-family:inherit;font-size:14px;padding:7px 9px;border:1.5px solid #b2dfdb;border-radius:6px;background:#fff;color:#111}
+.book-add input:focus{outline:none;border-color:#00796b}
+.book-add input:disabled{background:#f3f3f3}
+.book-add .hbtn{width:auto;display:inline-block;padding:8px 11px;font-size:12px;white-space:nowrap}
+.book-add .hbtn:disabled{opacity:.4;cursor:default}
+.book-colhead,.book-line{display:grid;grid-template-columns:22px 78px minmax(0,1fr) auto;column-gap:8px;align-items:stretch}
+.book-colhead{flex:none;margin:0 8px;padding:0 2px;background:#e0f2f1;color:#004d40;font-size:11px;font-weight:700;border-radius:4px 4px 0 0;border-bottom:1.5px solid #00796b}
+.book-colhead span{padding:5px 0}
+.book-colhead span:nth-child(2){text-align:center;border-right:1.5px solid #a8d5d0;padding-right:8px}
+.book-colhead span:nth-child(3){grid-column:3/5}
+#book-list,#rec-list{flex:1;min-height:0;overflow-y:auto;padding:0 8px 8px;-webkit-overflow-scrolling:touch}
+.book-row{border-bottom:1px solid #e3eeed}
+.book-top{display:flex;align-items:stretch;gap:6px}
+.book-fin{flex:none;align-self:center;border:1.5px solid #00796b;background:#fff;color:#00796b;border-radius:12px;padding:5px 11px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .book-done{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fffde7;border:1px solid #ffe082;border-radius:6px;padding:8px 10px;margin:0 0 8px 30px;font-size:12px}
 .book-done input{font-family:inherit;font-size:14px;padding:4px 6px;border:1px solid #ccc;border-radius:4px}
 .book-fin:disabled,.book-undo:disabled,.book-done .hbtn:disabled{opacity:.4;cursor:default}
-.book-wait{background:#fff8e1;border:1px solid #ffe082;color:#795548;border-radius:6px;padding:6px 10px;font-size:12px;margin:2px 0 4px;line-height:1.5}
+.book-wait{background:#fff8e1;border:1px solid #ffe082;color:#795548;border-radius:6px;padding:6px 10px;font-size:12px;margin:6px 0 4px;line-height:1.5}
 .book-undo{margin:10px 0 0;border:1px solid #ccc;background:#fff;color:#555;border-radius:10px;font-family:inherit;font-size:11px;font-weight:700;padding:4px 10px;cursor:pointer}
-.book-line{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;background:none;border:0;font-family:inherit;font-size:var(--memo-fs);line-height:1.5;padding:9px 2px;cursor:pointer;color:#111;-webkit-tap-highlight-color:transparent}
-.book-plus{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #00796b;color:#00796b;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+.book-line{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0 2px;font-family:inherit;font-size:var(--memo-fs);line-height:1.5;cursor:pointer;color:#111;-webkit-tap-highlight-color:transparent}
+.book-line>span{padding:9px 0;display:flex;align-items:center}
+.book-plus{width:22px;height:22px;border-radius:50%;border:1.5px solid #00796b;color:#00796b;font-weight:700;justify-content:center;font-size:15px;line-height:1;align-self:center;padding:0!important;box-sizing:border-box}
 .book-row.open .book-plus{background:#00796b;color:#fff}
-.book-text{flex:1;word-break:break-all}
-.book-count{flex:none;font-size:11px;font-weight:700;background:#e0f2f1;color:#00796b;border-radius:10px;padding:1px 8px}
+.book-dt{justify-content:center;text-align:center;font-weight:700;font-size:13px;color:#00796b;font-variant-numeric:tabular-nums;border-right:1.5px solid #cfe5e2;padding-right:8px!important;white-space:nowrap}
+.book-dt.ing{color:#9e9e9e;font-weight:600;font-size:11px}
+.book-text{word-break:break-all;flex-wrap:wrap;gap:6px}
+.book-no{font-size:11px;font-weight:700;color:#777;background:#f0f0f0;border-radius:9px;padding:1px 7px;white-space:nowrap}
+.book-count{font-size:11px;font-weight:700;background:#e0f2f1;color:#00796b;border-radius:10px;padding:1px 8px;white-space:nowrap;align-self:center;padding-top:1px!important;padding-bottom:1px!important}
 .book-entries{display:none;padding:0 2px 10px 30px}
 .book-row.open .book-entries{display:block}
 .book-entry{background:#f7fbfa;border-left:3px solid #00796b;border-radius:3px;padding:8px 10px;margin-top:6px}
-.book-date{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#00796b;margin-bottom:3px}
+.book-edate{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#00796b;margin-bottom:3px}
 .book-go{margin-left:auto;border:1px solid #b2dfdb;background:#fff;color:#00796b;border-radius:10px;font-family:inherit;font-size:11px;font-weight:700;padding:3px 9px;cursor:pointer}
 .book-body{font-size:var(--memo-fs);line-height:1.6;white-space:pre-wrap;word-break:break-all;color:#111}
 .book-none{font-size:12px;color:#888;padding:8px 0 0;line-height:1.6}
-.book-sub{font-size:11px;font-weight:700;color:#888;margin:14px 0 2px}
+.book-sub{font-size:11px;font-weight:700;color:#888;margin:12px 0 2px}
+.rec-sum{background:#e0f2f1;color:#004d40;border-radius:6px;padding:10px 12px;font-size:14px;font-weight:700;margin:2px 0 8px}
+.rec-sum small{display:block;font-weight:400;font-size:12px;color:#2e7d6f;margin-top:3px}
+.rec-row{border-bottom:1px solid #e3eeed}
+.rec-line .book-plus{display:flex;flex:none;align-items:center;justify-content:center}
+.rec-line{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;font-family:inherit;font-size:calc(var(--memo-fs) + 1px);padding:10px 2px;cursor:pointer;text-align:left;color:#111;-webkit-tap-highlight-color:transparent}
+.rec-year{font-weight:700}
+.rec-n{margin-left:auto;font-weight:700;color:#00796b}
+.rec-items{display:none;padding:0 0 8px 30px}
+.rec-row.open .rec-items{display:block}
+.rec-item{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:8px;font-size:var(--memo-fs);line-height:1.5}
+.rec-item>span{padding:5px 0;display:flex;align-items:center}
+.rec-item .rt{word-break:break-all;flex-wrap:wrap;gap:6px}
 .book-picker{display:flex;gap:5px;overflow-x:auto;padding:6px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .book-picker::-webkit-scrollbar{display:none}
 .book-picker .bp-label{flex:none;font-size:11px;color:#888;align-self:center}
 .book-pick{flex:none;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1.5px solid #00796b;background:#fff;color:#00796b;border-radius:12px;padding:4px 11px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .book-pick.on{background:#00796b;color:#fff}
-@media(max-width:768px){.book-pick{padding:7px 13px;font-size:13px}.book-line{padding:12px 2px}.book-fin{padding:8px 13px;font-size:13px}.book-done{margin-left:0}.book-done .hbtn{padding:7px 11px}}
+@media(min-width:769px){.memo-row{gap:44px}.memo-container{height:340px}}
+@media(max-width:768px){.book-pick{padding:7px 13px;font-size:13px}.book-fin{padding:8px 13px;font-size:13px}.book-done{margin-left:0}.book-done .hbtn{padding:7px 11px}.book-colhead,.book-line{grid-template-columns:22px 66px minmax(0,1fr) auto}.rec-item{grid-template-columns:66px minmax(0,1fr)}.book-line>span{padding:12px 0}}
 </style>
 </head>
 <body>
@@ -1935,13 +2070,18 @@ await Promise.resolve().then(() => Xn);
           </div>
 
           <div class="memo-wrap">
-            <div class="memo-label-row"><div class="memo-label on" id="memo-label-2" title="메모 보기" onclick="closeBooks();closeSecretOverlay(2)">메모 2</div><button type="button" class="secret-chip books" id="book-chip" title="책 제목별로 쓴 독서기록 보기" onclick="toggleBooks()">📚 독서</button><div class="secret-chips" id="secret-chips-2"></div></div>
+            <div class="memo-label-row"><div class="memo-label on" id="memo-label-2" title="메모 2 처음 화면(독서 목록)" onclick="memo2Home()">메모 2</div><button type="button" class="secret-chip books" id="book-chip" style="display:none" title="독서 목록으로 돌아가기" onclick="setBookMode('list')">📚 목록 보기</button><div class="secret-chips" id="secret-chips-2"></div></div>
             <div class="memo-container" id="memo-container-2">
               <div class="memo-box memo-disp" id="memo-disp-2"></div>
               <textarea class="memo-box memo-edit" id="memo-edit-2" placeholder="메모 2..." spellcheck="false"></textarea>
               <div class="book-overlay" id="book-overlay">
-                <div class="book-head">📚 책별 독서기록<span class="sp"></span><button type="button" class="hbtn gray" onclick="closeBooks()">✕</button></div>
+                <div class="book-add"><input type="text" id="book-add-input" maxlength="80" placeholder="새로 읽는 책 제목" autocomplete="off" spellcheck="false"><button type="button" class="hbtn teal" id="book-add-btn">＋ 추가</button><button type="button" class="hbtn gray" id="book-edit-btn" title="메모 2 글을 직접 고치기">✏️ 글로 고치기</button></div>
+                <div class="book-colhead"><span></span><span>완독일</span><span>제목</span></div>
                 <div id="book-list"></div>
+              </div>
+              <div class="book-overlay" id="rec-overlay">
+                <div class="book-head">📊 독서 기록<span class="sp"></span><button type="button" class="hbtn gray" onclick="toggleRec()">✕</button></div>
+                <div id="rec-list"></div>
               </div>
               <div class="secret-overlay" id="secret-overlay-2">
                 <div class="secret-head">
