@@ -1114,6 +1114,12 @@ function bookToday() {
   const e = /* @__PURE__ */ new Date();
   return `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`;
 }
+function bookIso(e) {
+  const t = BOOK_DATE.exec(e.line);
+  if (!t) return bookToday();
+  const n = t[0].match(/\d+/g).map(Number), o = n[0] < 100 ? 2e3 + n[0] : n[0], a = new Date(o, n[1] - 1, n[2]);
+  return a.getFullYear() === o && a.getMonth() === n[1] - 1 && a.getDate() === n[2] ? `${o}-${String(n[1]).padStart(2, "0")}-${String(n[2]).padStart(2, "0")}` : bookToday();
+}
 function bookRow(e, t, n, o) {
   const a = bookExp.has(e), s = o && !o.done;
   let l = "", i = F(t), u = "";
@@ -1121,12 +1127,12 @@ function bookRow(e, t, n, o) {
     const d = bookSplit(o);
     l = `<span class="book-dt">${F(d.date)}</span>`, i = F(d.title), d.no && (u = `<span class="book-no">${d.no}권째</span>`);
   } else l = `<span class="book-dt ing">${o ? "읽는 중" : "—"}</span>`;
-  return `<div class="book-row${a ? " open" : ""}" data-k="${bookQ(e)}"${o ? ` data-i="${o.i}" data-l="${bookQ(o.line)}"` : ""}><div class="book-top"><button type="button" class="book-line"><span class="book-plus">${a ? "−" : "＋"}</span>${l}<span class="book-text">${i}${u}</span>${n && n.length ? `<span class="book-count">기록 ${n.length}</span>` : "<span></span>"}</button>${s ? `<button type="button" class="book-fin"${bookWait() ? " disabled" : ""}>✔ 완료</button>` : ""}</div>${s && o.i === bookDoing ? `<div class="book-done"><span>다 읽은 날짜</span><input type="date" value="${bookToday()}"><button type="button" class="hbtn teal book-done-ok"${bookWait() ? " disabled" : ""}>완료</button><button type="button" class="hbtn gray book-done-no">취소</button></div>` : ""}<div class="book-entries">${a ? bookEntries(n) + (o && o.done ? `<button type="button" class="book-undo"${bookWait() ? " disabled" : ""}>↩ 읽는 중으로 되돌리기</button>` : "") : ""}</div></div>`;
+  return `<div class="book-row${a ? " open" : ""}" data-k="${bookQ(e)}"${o ? ` data-i="${o.i}" data-l="${bookQ(o.line)}"` : ""}><div class="book-top"><button type="button" class="book-line"><span class="book-plus">${a ? "−" : "＋"}</span>${l}<span class="book-text">${i}${u}</span>${n && n.length ? `<span class="book-count">기록 ${n.length}</span>` : "<span></span>"}</button>${s ? `<button type="button" class="book-fin"${bookWait() ? " disabled" : ""}>✔ 완료</button>` : ""}</div>${o && o.i === bookDoing ? `<div class="book-done"><span>${o.done ? "다 읽은 날짜 바꾸기" : "다 읽은 날짜"}</span><input type="date" value="${o.done ? bookIso(o) : bookToday()}"><button type="button" class="hbtn teal book-done-ok"${bookWait() ? " disabled" : ""}>${o.done ? "저장" : "완료"}</button><button type="button" class="hbtn gray book-done-no">취소</button></div>` : ""}<div class="book-entries">${a ? bookEntries(n) + (o && o.done ? `<button type="button" class="book-undo"${bookWait() ? " disabled" : ""}>↩ 읽는 중으로 되돌리기</button>` : "") : ""}</div></div>`;
 }
 function renderBooks() {
   const e = document.getElementById("book-list"), n = bookGroups(), o = bookLines(), a = o.filter((c) => !c.done), s = o.filter((c) => c.done), l = new Set(o.map((c) => c.key)), w8 = bookWait();
-  const ai = document.getElementById("book-add-input"), ab = document.getElementById("book-add-btn");
-  ai && (ai.disabled = w8, ai.placeholder = w8 ? "⏳ 확인 중…" : "새로 읽는 책 제목"), ab && (ab.disabled = w8);
+  const ai = document.getElementById("book-add-input"), ab = document.getElementById("book-add-btn"), ao = document.getElementById("book-add-open");
+  ai && (ai.disabled = w8, ai.placeholder = w8 ? "⏳ 확인 중…" : "새로 읽는 책 제목"), ab && (ab.disabled = w8), ao && (ao.disabled = w8, ao.title = w8 ? "최신 내용을 확인하는 중이에요" : "새로 읽는 책 추가");
   let r = "";
   o.length && w8 && (r += '<div class="book-wait">⏳ 최신 내용을 확인하는 중이에요. 확인되면 책 추가·완료·되돌리기를 쓸 수 있어요. (보기·펼치기는 지금도 돼요)</div>'), o.length && (r += `<div class="book-sub">📖 읽는 중 (${a.length})</div>` + (a.length ? a.map((c) => bookRow(c.key, c.line.trim(), n.get(c.key), c)).join("") : '<div class="book-none">읽는 중인 책이 없어요. 위 칸에 책 제목을 적고 ＋ 추가를 누르세요.</div>'), s.length && (r += `<div class="book-sub">✅ 다 읽은 책 (${s.length})</div>` + s.map((c) => bookRow(c.key, c.line.trim(), n.get(c.key), c)).join("")));
   const m = [...n.keys()].filter((c) => !l.has(c));
@@ -1170,11 +1176,22 @@ function bookAdd() {
     w("이미 메모 2에 있는 책이에요", 2500);
     return;
   }
-  n.value = n.value.trim() ? t + "\n" + n.value : t, n.dispatchEvent(new Event("input")), e.value = "", renderBooks(), w("📖 읽는 중 목록에 추가했어요", 2500);
+  n.value = n.value.trim() ? t + "\n" + n.value : t, n.dispatchEvent(new Event("input")), e.value = "", bookAddOpen(!1), renderBooks(), w("📖 읽는 중 목록에 추가했어요", 2500);
 }
+function bookAddOpen(e) {
+  const t = document.getElementById("book-colhead"), n = document.getElementById("book-add-input");
+  if (!t || !n) return;
+  if (e && bookWait()) {
+    w("⏳ 최신 내용을 확인한 뒤에 할 수 있어요", 2500);
+    return;
+  }
+  t.classList.toggle("adding", !!e), e ? (n.value = "", n.focus()) : n.blur();
+}
+document.getElementById("book-add-open").addEventListener("click", () => bookAddOpen(!0));
+document.getElementById("book-add-close").addEventListener("click", () => bookAddOpen(!1));
 document.getElementById("book-add-btn").addEventListener("click", bookAdd);
 document.getElementById("book-add-input").addEventListener("keydown", (e) => {
-  e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && (e.preventDefault(), bookAdd());
+  e.key === "Enter" && !e.isComposing && e.keyCode !== 229 ? (e.preventDefault(), bookAdd()) : e.key === "Escape" && bookAddOpen(!1);
 });
 document.getElementById("book-edit-btn").addEventListener("click", () => setBookMode("raw"));
 document.getElementById("book-list").addEventListener("click", (e) => {
@@ -1199,12 +1216,17 @@ document.getElementById("book-list").addEventListener("click", (e) => {
       w("날짜를 골라 주세요", 2e3);
       return;
     }
-    const s = `${+a[1] % 100}.${+a[2]}.${+a[3]} `;
-    bookSetLine(+n.dataset.i, decodeURIComponent(n.dataset.l), (l) => s + l.trim(), "✅ 완료! 독서기록 목록에서는 이제 안 나와요");
+    const s = `${+a[1] % 100}.${+a[2]}.${+a[3]} `, d = !!n.querySelector(".book-dt.ing");
+    bookSetLine(+n.dataset.i, decodeURIComponent(n.dataset.l), (l) => s + l.replace(BOOK_DATE, "").trim(), d ? "✅ 완료! 독서기록 목록에서는 이제 안 나와요" : "📅 날짜를 바꿨어요");
     return;
   }
   if (t.closest(".book-undo")) {
     bookSetLine(+n.dataset.i, decodeURIComponent(n.dataset.l), (a) => a.replace(BOOK_DATE, ""), "읽는 중으로 되돌렸어요");
+    return;
+  }
+  if (t.closest(".book-dt") && n.dataset.i !== void 0) {
+    const a = +n.dataset.i;
+    bookDoing = bookDoing === a ? -1 : a, renderBooks();
     return;
   }
   if (!t.closest(".book-line")) return;
@@ -1226,7 +1248,7 @@ function applyBookView() {
   const e = document.getElementById("book-overlay"), t = document.getElementById("rec-overlay"), n = document.getElementById("book-chip");
   if (!e || !t) return;
   const o = L[2] && L[2].open >= 0, a = bookRawNow(), s = !o && !a && !recOpen, l = !o && !a && recOpen;
-  e.style.display = s ? "flex" : "none", t.style.display = l ? "flex" : "none", n && (n.style.display = bookMode === "raw" && !o ? "" : "none"), s && renderBooks(), l && renderRec();
+  s || e.style.display === "none" || document.getElementById("book-colhead").classList.remove("adding"), e.style.display = s ? "flex" : "none", t.style.display = l ? "flex" : "none", n && (n.style.display = bookMode === "raw" && !o ? "" : "none"), s && renderBooks(), l && renderRec();
 }
 function safeBooks() {
   try {
@@ -1919,17 +1941,23 @@ window.__diaryReady = true;
 .book-overlay{display:none;flex-direction:column;position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;background:#fff;border:1.5px solid #00796b;border-radius:4px;overflow:hidden}
 .book-head{display:flex;align-items:center;gap:6px;flex:none;padding:8px 8px 4px;font-size:13px;font-weight:700;color:#00796b}
 .book-head .sp{flex:1}
-.book-add{display:flex;gap:6px;align-items:center;flex:none;flex-wrap:wrap;padding:8px 8px 6px}
-.book-add input{flex:1;min-width:130px;font-family:inherit;font-size:14px;padding:7px 9px;border:1.5px solid #b2dfdb;border-radius:6px;background:#fff;color:#111}
-.book-add input:focus{outline:none;border-color:#00796b}
-.book-add input:disabled{background:#f3f3f3}
-.book-add .hbtn{width:auto;display:inline-block;padding:8px 11px;font-size:12px;white-space:nowrap}
-.book-add .hbtn:disabled{opacity:.4;cursor:default}
 .book-colhead,.book-line{display:grid;grid-template-columns:22px 78px minmax(0,1fr) auto;column-gap:8px;align-items:stretch}
-.book-colhead{flex:none;margin:0 8px;padding:0 2px;background:#e0f2f1;color:#004d40;font-size:11px;font-weight:700;border-radius:4px 4px 0 0;border-bottom:1.5px solid #00796b}
-.book-colhead span{padding:5px 0}
-.book-colhead span:nth-child(2){text-align:center;border-right:1.5px solid #a8d5d0;padding-right:8px}
-.book-colhead span:nth-child(3){grid-column:3/5}
+.book-colhead{position:relative;flex:none;margin:8px 8px 0;padding:0 2px;min-height:30px;background:#e0f2f1;color:#004d40;font-size:11px;font-weight:700;border-radius:4px 4px 0 0;border-bottom:1.5px solid #00796b}
+.book-colhead>span{padding:7px 0}
+.book-colhead>span:nth-child(2){text-align:center;border-right:1.5px solid #a8d5d0;padding-right:8px}
+.book-addbtn{align-self:center;width:22px;height:22px;border-radius:50%;border:0;background:#00796b;color:#fff;font-weight:700;font-size:16px;line-height:1;padding:0;cursor:pointer}
+.book-addbtn:disabled,.book-editbtn:disabled{opacity:.4;cursor:default}
+.book-editbtn{align-self:center;border:0;background:none;font-size:13px;line-height:1;padding:4px 5px;cursor:pointer;border-radius:4px}
+.book-editbtn:hover{background:#c8e6e2}
+.book-addrow{display:none;position:absolute;left:0;right:0;top:0;bottom:0;align-items:center;gap:6px;background:#e0f2f1;padding:0 4px;border-radius:4px 4px 0 0}
+.book-colhead.adding .book-addrow{display:flex}
+.book-addrow input{flex:1;min-width:0;font-family:inherit;font-size:14px;padding:4px 8px;border:1.5px solid #00796b;border-radius:6px;background:#fff;color:#111}
+.book-addrow input:focus{outline:none}
+.book-addrow input:disabled{background:#f3f3f3}
+.book-addrow button{flex:none;border:0;border-radius:6px;font-family:inherit;font-size:12px;font-weight:700;padding:6px 11px;cursor:pointer}
+#book-add-btn{background:#00796b;color:#fff}
+#book-add-btn:disabled{opacity:.4;cursor:default}
+#book-add-close{background:#fff;color:#555;border:1px solid #b2dfdb!important}
 #book-list,#rec-list{flex:1;min-height:0;overflow-y:auto;padding:0 8px 8px;-webkit-overflow-scrolling:touch}
 .book-row{border-bottom:1px solid #e3eeed}
 .book-top{display:flex;align-items:stretch;gap:6px}
@@ -1945,6 +1973,8 @@ window.__diaryReady = true;
 .book-row.open .book-plus{background:#00796b;color:#fff}
 .book-dt{justify-content:center;text-align:center;font-weight:700;font-size:13px;color:#00796b;font-variant-numeric:tabular-nums;border-right:1.5px solid #cfe5e2;padding-right:8px!important;white-space:nowrap}
 .book-dt.ing{color:#9e9e9e;font-weight:600;font-size:11px}
+.book-row[data-i] .book-dt{cursor:pointer;text-decoration:underline dotted #7fbab3;text-underline-offset:4px}
+.book-row[data-i] .book-dt:hover{background:#eef7f6}
 .book-text{word-break:break-all;flex-wrap:wrap;gap:6px}
 .book-no{font-size:11px;font-weight:700;color:#777;background:#f0f0f0;border-radius:9px;padding:1px 7px;white-space:nowrap}
 .book-count{font-size:11px;font-weight:700;background:#e0f2f1;color:#00796b;border-radius:10px;padding:1px 8px;white-space:nowrap;align-self:center;padding-top:1px!important;padding-bottom:1px!important}
@@ -1974,7 +2004,7 @@ window.__diaryReady = true;
 .book-pick{flex:none;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1.5px solid #00796b;background:#fff;color:#00796b;border-radius:12px;padding:4px 11px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .book-pick.on{background:#00796b;color:#fff}
 @media(min-width:769px){.memo-row{gap:44px}.memo-container{height:340px}}
-@media(max-width:768px){.book-pick{padding:7px 13px;font-size:13px}.book-fin{padding:8px 13px;font-size:13px}.book-done{margin-left:0}.book-done .hbtn{padding:7px 11px}.book-colhead,.book-line{grid-template-columns:22px 66px minmax(0,1fr) auto}.rec-item{grid-template-columns:66px minmax(0,1fr)}.book-line>span{padding:12px 0}}
+@media(max-width:768px){.book-pick{padding:7px 13px;font-size:13px}.book-fin{padding:8px 13px;font-size:13px}.book-done{margin-left:0}.book-done .hbtn{padding:7px 11px}.book-colhead,.book-line{grid-template-columns:22px 66px minmax(0,1fr) auto}.book-addbtn{width:26px;height:26px}.book-editbtn{font-size:15px;padding:5px 7px}.rec-item{grid-template-columns:66px minmax(0,1fr)}.book-line>span{padding:12px 0}}
 </style>
 </head>
 <body>
@@ -2075,8 +2105,7 @@ window.__diaryReady = true;
               <div class="memo-box memo-disp" id="memo-disp-2"></div>
               <textarea class="memo-box memo-edit" id="memo-edit-2" placeholder="메모 2..." spellcheck="false"></textarea>
               <div class="book-overlay" id="book-overlay">
-                <div class="book-add"><input type="text" id="book-add-input" maxlength="80" placeholder="새로 읽는 책 제목" autocomplete="off" spellcheck="false"><button type="button" class="hbtn teal" id="book-add-btn">＋ 추가</button><button type="button" class="hbtn gray" id="book-edit-btn" title="메모 2 글을 직접 고치기">✏️ 글로 고치기</button></div>
-                <div class="book-colhead"><span></span><span>완독일</span><span>제목</span></div>
+                <div class="book-colhead" id="book-colhead"><button type="button" class="book-addbtn" id="book-add-open" title="새로 읽는 책 추가">＋</button><span>완독일</span><span>제목</span><button type="button" class="book-editbtn" id="book-edit-btn" title="메모 2 글을 직접 고치기">✏️</button><div class="book-addrow"><input type="text" id="book-add-input" maxlength="80" placeholder="새로 읽는 책 제목" autocomplete="off" spellcheck="false"><button type="button" id="book-add-btn">추가</button><button type="button" id="book-add-close" title="닫기">✕</button></div></div>
                 <div id="book-list"></div>
               </div>
               <div class="book-overlay" id="rec-overlay">
